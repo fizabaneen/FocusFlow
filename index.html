@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✨</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2238%22 fill=%22none%22 stroke=%22%239b87f5%22 stroke-width=%228%22/><path d=%22M50 28v24l16 10%22 fill=%22none%22 stroke=%22%239b87f5%22 stroke-width=%228%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
 </head>
 <body>
   <!-- Ambient Background Glow Accents -->
@@ -39,7 +39,7 @@
       <!-- Live Date & Cozy Greeting -->
       <div class="date-greeting-panel">
         <span class="live-date" id="current-date">Today</span>
-        <span class="cozy-greeting" id="cozy-greeting">Crafting a mindful day ✨</span>
+        <span class="cozy-greeting" id="cozy-greeting">Crafting a mindful day</span>
       </div>
 
       <!-- Header Utilities -->
@@ -185,7 +185,13 @@
               
               <!-- Active Linked Task Pill -->
               <div class="active-focus-task-pill" id="active-task-pill">
-                <span class="focus-pin-icon">🎯</span>
+                <span class="focus-pin-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <circle cx="12" cy="12" r="1"></circle>
+                  </svg>
+                </span>
                 <span class="active-task-name" id="active-task-text">Select a task to focus on</span>
               </div>
             </div>
@@ -263,7 +269,12 @@
         <!-- Add Task Input Form Card -->
         <form id="task-form" class="task-input-box">
           <div class="input-row-main">
-            <span class="input-prefix-icon">✍️</span>
+            <span class="input-prefix-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+              </svg>
+            </span>
             <input 
               type="text" 
               id="task-input" 
@@ -289,19 +300,19 @@
               <div class="category-options" id="category-selector">
                 <label class="category-choice">
                   <input type="radio" name="task-category" value="Work" checked>
-                  <span class="cat-pill pill-work">💼 Work</span>
+                  <span class="cat-pill pill-work">Work</span>
                 </label>
                 <label class="category-choice">
                   <input type="radio" name="task-category" value="Study">
-                  <span class="cat-pill pill-study">📚 Study</span>
+                  <span class="cat-pill pill-study">Study</span>
                 </label>
                 <label class="category-choice">
                   <input type="radio" name="task-category" value="Personal">
-                  <span class="cat-pill pill-personal">🌱 Personal</span>
+                  <span class="cat-pill pill-personal">Personal</span>
                 </label>
                 <label class="category-choice">
                   <input type="radio" name="task-category" value="Creative">
-                  <span class="cat-pill pill-creative">🎨 Creative</span>
+                  <span class="cat-pill pill-creative">Creative</span>
                 </label>
               </div>
             </div>
@@ -310,9 +321,9 @@
             <div class="priority-selector-group">
               <span class="meta-label">Priority:</span>
               <select id="task-priority" class="priority-select">
-                <option value="medium" selected>⚡ Medium</option>
-                <option value="high">🔥 High</option>
-                <option value="low">☕ Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+                <option value="low">Low</option>
               </select>
             </div>
           </div>
@@ -350,7 +361,12 @@
 
           <!-- Empty State -->
           <div id="empty-state" class="empty-state hidden">
-            <div class="empty-illustration">🌸</div>
+            <div class="empty-illustration" aria-hidden="true">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="m8 12 2.5 2.5L16.5 9"></path>
+              </svg>
+            </div>
             <h3 class="empty-title">All tasks completed!</h3>
             <p class="empty-desc">Your mind is clear and ready for flow. Add a new task above whenever you're ready.</p>
           </div>
@@ -444,7 +460,13 @@
             <span class="label-primary">Gentle Tibetan Bell</span>
             <span class="label-desc">Crystalline harmonic chime on completion</span>
           </div>
-          <button id="test-chime-btn" class="btn-test-chime" type="button">🔔 Test Chime</button>
+          <button id="test-chime-btn" class="btn-test-chime" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+              <path d="M10 21h4"></path>
+            </svg>
+            <span>Test Chime</span>
+          </button>
         </div>
 
         <div class="setting-row">

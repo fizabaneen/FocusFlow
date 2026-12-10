@@ -598,7 +598,10 @@ html[data-theme="light"] .moon-icon {
 }
 
 .focus-pin-icon {
-  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .active-task-name {
@@ -812,7 +815,10 @@ html[data-theme="light"] .moon-icon {
 }
 
 .input-prefix-icon {
-  font-size: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   opacity: 0.8;
 }
 
@@ -1219,7 +1225,10 @@ html[data-theme="light"] .moon-icon {
 }
 
 .empty-illustration {
-  font-size: 3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
   margin-bottom: 12px;
 }
 
@@ -1438,6 +1447,9 @@ input:checked + .slider:before {
 }
 
 .btn-test-chime {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: var(--bg-surface-elevated);
   border: 1px solid var(--card-border);
   color: var(--text-primary);

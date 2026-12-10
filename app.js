@@ -290,13 +290,13 @@ const confetti = new ConfettiSystem('confetti-canvas');
 // ==========================================
 // 4. TOAST NOTIFICATIONS
 // ==========================================
-function showToast(message, icon = '✨') {
+function showToast(message) {
   const container = document.getElementById('toast-container');
   if (!container) return;
 
   const toast = document.createElement('div');
   toast.className = 'toast';
-  toast.innerHTML = `<span style="font-size: 1.1rem">${icon}</span> <span>${message}</span>`;
+  toast.textContent = message;
   container.appendChild(toast);
 
   setTimeout(() => {
@@ -354,7 +354,7 @@ function loadStorage() {
     tasks = [
       {
         id: 't-1',
-        title: 'Design high-converting landing section 🎨',
+        title: 'Design high-converting landing section',
         category: 'Creative',
         priority: 'high',
         completed: false,
@@ -363,7 +363,7 @@ function loadStorage() {
       },
       {
         id: 't-2',
-        title: 'Review chapter 4 of deep work guide 📚',
+        title: 'Review chapter 4 of deep work guide',
         category: 'Study',
         priority: 'medium',
         completed: false,
@@ -372,7 +372,7 @@ function loadStorage() {
       },
       {
         id: 't-3',
-        title: 'Afternoon hydration & mindful walk 🌿',
+        title: 'Afternoon hydration & mindful walk',
         category: 'Personal',
         priority: 'low',
         completed: true,
@@ -538,7 +538,7 @@ function resetTimer() {
   timeRemaining = totalDuration;
   updateDisplay();
   updateProgressRing();
-  showToast('Timer reset', '🔄');
+  showToast('Timer reset');
 }
 
 function skipTimer() {
@@ -568,14 +568,14 @@ function handleSessionComplete() {
       }
     }
 
-    showToast('Pomodoro session completed! Time for a breath 🌿', '✨');
+    showToast('Pomodoro session completed! Time for a breath');
 
     // Determine next break: Long break every 4 sessions
     const nextMode = sessionsCompleted % 4 === 0 ? 'longBreak' : 'shortBreak';
     switchMode(nextMode, settings.autoStartBreaks);
   } else {
     // Break finished
-    showToast('Break is over! Ready to return to flow?', '💪');
+    showToast('Break is over! Ready to return to flow?');
     switchMode('pomodoro', settings.autoStartPomodoros);
   }
 }
@@ -584,10 +584,10 @@ function advanceToNextSession(byUser = false) {
   if (timerMode === 'pomodoro') {
     const nextMode = (sessionsCompleted + 1) % 4 === 0 ? 'longBreak' : 'shortBreak';
     switchMode(nextMode, false);
-    if (byUser) showToast('Skipped to break session', '⏭️');
+    if (byUser) showToast('Skipped to break session');
   } else {
     switchMode('pomodoro', false);
-    if (byUser) showToast('Skipped to focus session', '⏭️');
+    if (byUser) showToast('Skipped to focus session');
   }
 }
 
@@ -620,14 +620,14 @@ function setActiveFocusTask(taskId) {
     activeFocusedTaskId = null;
     activeTaskPill.classList.remove('has-task');
     activeTaskText.textContent = 'Select a task to focus on';
-    showToast('Unlinked task from timer', '🎯');
+    showToast('Unlinked task from timer');
   } else {
     activeFocusedTaskId = taskId;
     const task = tasks.find((t) => t.id === taskId);
     if (task) {
       activeTaskPill.classList.add('has-task');
       activeTaskText.textContent = task.title;
-      showToast(`Now focusing on: "${task.title}"`, '🎯');
+      showToast(`Now focusing on: "${task.title}"`);
     }
   }
   renderTasks();
@@ -681,13 +681,11 @@ function renderTasks() {
         <div class="task-info-group">
           <span class="task-text">${escapeHtml(task.title)}</span>
           <div class="task-tags-row">
-            <span class="task-category-tag pill-${task.category.toLowerCase()}">${getCategoryIcon(
-      task.category
-    )} ${escapeHtml(task.category)}</span>
+            <span class="task-category-tag pill-${task.category.toLowerCase()}">${escapeHtml(task.category)}</span>
             <span class="task-priority-tag priority-${task.priority}">${task.priority}</span>
             ${
               task.pomodoroCount > 0
-                ? `<span class="task-pomo-tally" title="${task.pomodoroCount} focus sessions completed">🍅 ${task.pomodoroCount}</span>`
+                ? `<span class="task-pomo-tally" title="${task.pomodoroCount} focus sessions completed">${task.pomodoroCount}</span>`
                 : ''
             }
           </div>
@@ -740,16 +738,6 @@ function renderTasks() {
   updateTaskCountsAndProgress();
 }
 
-function getCategoryIcon(cat) {
-  switch (cat) {
-    case 'Work': return '💼';
-    case 'Study': return '📚';
-    case 'Personal': return '🌱';
-    case 'Creative': return '🎨';
-    default: return '📌';
-  }
-}
-
 function escapeHtml(text) {
   const div = document.createElement('div');
   div.textContent = text;
@@ -773,7 +761,7 @@ function addTask(title, category, priority) {
   saveTasks();
   renderTasks();
   audio.playTick();
-  showToast('Task added to list', '✨');
+  showToast('Task added to list');
 }
 
 function toggleTaskCompletion(taskId) {
@@ -786,12 +774,12 @@ function toggleTaskCompletion(taskId) {
 
   // If completed, trigger subtle check
   if (task.completed) {
-    showToast(`Completed "${task.title}"`, '🎉');
+    showToast(`Completed "${task.title}"`);
     // Check if ALL tasks are completed!
     const remainingActive = tasks.filter((t) => !t.completed).length;
     if (remainingActive === 0 && tasks.length > 0) {
       confetti.burst(90);
-      showToast('Amazing! All tasks completed today! 🌟', '🏆');
+      showToast('All tasks completed today');
     }
   }
 
@@ -813,7 +801,7 @@ function deleteTask(taskId) {
 
   saveTasks();
   renderTasks();
-  showToast(`Deleted "${removedTitle}"`, '🗑️');
+  showToast(`Deleted "${removedTitle}"`);
 }
 
 function updateTaskCountsAndProgress() {
@@ -910,7 +898,7 @@ function applySettings() {
   }
 
   closeSettingsModal();
-  showToast('Settings saved successfully', '⚙️');
+  showToast('Settings saved successfully');
 }
 
 // ==========================================
@@ -933,7 +921,7 @@ function toggleTheme() {
   document.documentElement.setAttribute('data-theme', target);
   localStorage.setItem(STORAGE_KEYS.THEME, target);
   audio.playTick();
-  showToast(`Switched to ${target === 'dark' ? 'Cozy Dark' : 'Warm Soft Light'} mode`, target === 'dark' ? '🌙' : '☀️');
+  showToast(`Switched to ${target === 'dark' ? 'Cozy Dark' : 'Warm Soft Light'} mode`);
 }
 
 function updateSoundIcon() {
@@ -952,9 +940,9 @@ function toggleSound() {
   updateSoundIcon();
   if (soundEnabled) {
     audio.playTick();
-    showToast('Sound effects enabled', '🔔');
+    showToast('Sound effects enabled');
   } else {
-    showToast('Sound effects muted', '🔇');
+    showToast('Sound effects muted');
   }
 }
 
@@ -987,19 +975,19 @@ function togglePianoMusic() {
       playPromise
         .then(() => {
           ambientAudioBtn.classList.add('active');
-          if (ambientBtnLabel) ambientBtnLabel.textContent = 'Playing Piano 🎹';
-          showToast('Solo Piano Ambience playing 🎹', '🎶');
+          if (ambientBtnLabel) ambientBtnLabel.textContent = 'Playing Piano';
+          showToast('Solo Piano Ambience playing');
         })
         .catch((err) => {
           console.warn('Audio playback error:', err);
-          showToast('Click anywhere on the page to start audio', '⚠️');
+          showToast('Click anywhere on the page to start audio');
         });
     }
   } else {
     pianoAudio.pause();
     ambientAudioBtn.classList.remove('active');
     if (ambientBtnLabel) ambientBtnLabel.textContent = 'Solo Piano Ambience';
-    showToast('Solo Piano Ambience paused', '⏹️');
+    showToast('Solo Piano Ambience paused');
   }
 }
 
@@ -1015,15 +1003,15 @@ function updateDateAndGreeting() {
   dateElem.textContent = now.toLocaleDateString(undefined, options);
 
   const hour = now.getHours();
-  let greeting = 'Crafting a mindful day ✨';
+  let greeting = 'Crafting a mindful day';
   if (hour >= 5 && hour < 12) {
-    greeting = 'Good morning, peaceful focus ☕';
+    greeting = 'Good morning, peaceful focus';
   } else if (hour >= 12 && hour < 17) {
-    greeting = 'Good afternoon, enter flow state 🌿';
+    greeting = 'Good afternoon, enter flow state';
   } else if (hour >= 17 && hour < 22) {
-    greeting = 'Good evening, cozy wrap-up 🌙';
+    greeting = 'Good evening, cozy wrap-up';
   } else {
-    greeting = 'Late night quiet focus 🌌';
+    greeting = 'Late night quiet focus';
   }
   greetingElem.textContent = greeting;
 }
@@ -1084,14 +1072,14 @@ function setupEventListeners() {
   clearCompletedBtn.addEventListener('click', () => {
     const completedCount = tasks.filter((t) => t.completed).length;
     if (completedCount === 0) {
-      showToast('No completed tasks to clear', 'ℹ️');
+      showToast('No completed tasks to clear');
       return;
     }
     tasks = tasks.filter((t) => !t.completed);
     saveTasks();
     renderTasks();
     audio.playTick();
-    showToast(`Cleared ${completedCount} completed task${completedCount > 1 ? 's' : ''}`, '🧹');
+    showToast(`Cleared ${completedCount} completed task${completedCount > 1 ? 's' : ''}`);
   });
 
   // Theme & Sound & Ambient Toggles
@@ -1119,7 +1107,7 @@ function setupEventListeners() {
         if (wasPlaying) pianoAudio.play().catch(() => {});
       }
       localStorage.setItem(STORAGE_KEYS.PIANO_TRACK, newTrack);
-      showToast('Piano track updated', '🎹');
+      showToast('Piano track updated');
     });
   }
 
@@ -1138,12 +1126,12 @@ function setupEventListeners() {
     if (pianoVolumeSlider) pianoVolumeSlider.value = DEFAULT_SETTINGS.pianoVolume;
     if (pianoVolDisplay) pianoVolDisplay.textContent = `${Math.round(DEFAULT_SETTINGS.pianoVolume * 100)}%`;
     audio.playTick();
-    showToast('Defaults restored (Click save to apply)', '🔄');
+    showToast('Defaults restored (Click save to apply)');
   });
 
   testChimeBtn.addEventListener('click', () => {
     audio.playBellChime();
-    showToast('Testing Tibetan singing bowl chime 🔔');
+    showToast('Testing Tibetan singing bowl chime');
   });
 
   settingsModal.addEventListener('click', (e) => {
