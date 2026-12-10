@@ -10,6 +10,20 @@ const PARTICLES = Array.from({ length: 42 }, (_, index) => ({
   y: ((index * 379 + 17) % 991) / 991,
   phase: index * 0.73,
 }));
+const FALLBACK_WALLPAPERS = [
+  {
+    id: 'fallback-space',
+    url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1920&q=85',
+  },
+  {
+    id: 'fallback-night-sky',
+    url: 'https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=1920&q=85',
+  },
+  {
+    id: 'fallback-architecture',
+    url: 'https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1920&q=85',
+  },
+];
 
 function getAccentRgb(persona) {
   const accent = getTheme(persona)?.accent || '#E63946';
@@ -55,7 +69,8 @@ export default function AmbientBackdrop({
         setWallpaperIndex(0);
       } catch (error) {
         if (error.name !== 'AbortError') {
-          setWallpapers([]);
+          setWallpapers(FALLBACK_WALLPAPERS);
+          setWallpaperIndex(0);
           console.error('Unable to load ambient wallpapers:', error);
         }
       }

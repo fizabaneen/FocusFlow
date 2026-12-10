@@ -140,7 +140,10 @@ router.get('/wallpapers', async (request, response) => {
     return response.json(data);
   } catch (error) {
     console.error('Pexels wallpaper request failed:', error);
-    return response.status(502).json({ error: 'Unable to load wallpapers from Pexels' });
+    const data = { theme, source: 'curated', wallpapers: getCuratedWallpapers(theme) };
+    cache.set(theme, { data, expiresAt: Date.now() + CACHE_TTL_MS });
+    response.set('Cache-Control', 'public, max-age=300');
+    return response.json(data);
   } finally {
     pendingRequests.delete(theme);
   }
