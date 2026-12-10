@@ -1,6 +1,6 @@
 # FocusFlow
 
-FocusFlow is a Pomodoro timer and task manager organized as an npm-workspaces monorepo. The React client is built with Vite and Tailwind CSS; the Express server provides the API entry point and serves the production client build.
+FocusFlow is a Pomodoro timer and task manager organized as an npm-workspaces monorepo. The React client is built with Vite and Tailwind CSS; the Express server provides the API, Pexels-backed wallpaper endpoint, and production client hosting.
 
 ## Requirements
 
@@ -16,8 +16,9 @@ npm install
 npm run dev
 ```
 
-The client runs at `http://localhost:5173`, and requests to `/api` are proxied to the Express server at `http://localhost:3000`. The server health endpoint is `http://localhost:3000/api/health`.
-Set `PORT` to change the server's default port of `3000`.
+The client runs at `http://localhost:5173`, and the Express server runs at `http://localhost:5000`. The server health endpoint is `http://localhost:5000/api/health`.
+
+The client and server each have `.env.example` files. Their local `.env` files are ignored by Git. Set `PEXELS_API_KEY` in `server/.env` to enable Pexels wallpapers; without a key, the API serves curated Unsplash fallbacks.
 
 Run either workspace independently:
 
@@ -25,6 +26,8 @@ Run either workspace independently:
 npm run dev:client
 npm run dev:server
 ```
+
+`GET /api/wallpapers?theme=classic` supports the app's theme IDs and returns themed wallpaper URLs. Wallpaper settings are available from the header; the HUD animation pulses while a Pomodoro is running.
 
 ## Production
 
@@ -55,8 +58,10 @@ client/
     styles.css
 server/
   src/
-    app.js                  Express routes and production static hosting
+    app.js                  Express middleware and production static hosting
     index.js                HTTP server bootstrap
+  routes/
+    wallpapers.js           Pexels wallpaper search and curated fallbacks
 ```
 
 ## Features

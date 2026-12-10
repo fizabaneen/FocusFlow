@@ -1,17 +1,40 @@
 import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import wallpapersRouter from '../routes/wallpapers.js';
 
 const app = express();
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
 const clientDist = path.resolve(currentDirectory, '../../client/dist');
+const developmentOrigins = new Set([
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+]);
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
 
+app.use('/api', (request, response, next) => {
+  const origin = request.get('origin');
+  if (origin && developmentOrigins.has(origin)) {
+    response.set('Access-Control-Allow-Origin', origin);
+    response.set('Vary', 'Origin');
+    response.set('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    response.set('Access-Control-Allow-Headers', 'Content-Type');
+  }
+
+  if (request.method === 'OPTIONS') {
+    return response.sendStatus(origin && developmentOrigins.has(origin) ? 204 : 403);
+  }
+
+  return next();
+});
+
 app.get('/api/health', (_request, response) => {
   response.json({ status: 'ok', service: 'focusflow-server' });
 });
+
+app.use('/api', wallpapersRouter);
 
 app.use('/api', (_request, response) => {
   response.status(404).json({ error: 'API route not found' });

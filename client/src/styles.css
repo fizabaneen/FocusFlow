@@ -31,6 +31,7 @@
   --shadow-glow-purple: none;
   --shadow-glow-green: none;
   --shadow-glow-pink: none;
+  --glass-blur-level: 14px;
 }
 
 /* ================= DARK THEME (DEFAULT) ================= */
@@ -567,12 +568,68 @@ body {
   transition: background-color var(--trans-smooth), color var(--trans-smooth);
 }
 
+/* ---------------- Ambient Wallpaper & HUD ---------------- */
+.ambient-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--bg-primary);
+  pointer-events: none;
+}
+
+.ambient-wallpaper-image {
+  position: absolute;
+  inset: -2%;
+  z-index: 0;
+  width: 104%;
+  height: 104%;
+  object-fit: cover;
+  opacity: 0.62;
+  filter: brightness(0.58) saturate(0.82);
+}
+
+.ambient-wallpaper-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(125deg, rgba(10, 10, 10, 0.68), rgba(10, 10, 10, 0.44));
+}
+
+html[data-theme="light"] .ambient-wallpaper-overlay {
+  background: linear-gradient(125deg, rgba(250, 250, 250, 0.76), rgba(250, 250, 250, 0.58));
+}
+
+.ambient-background[data-mode="blur"] .ambient-wallpaper-image {
+  filter: blur(var(--glass-blur-level)) brightness(0.48) saturate(0.72);
+  transform: scale(1.12);
+}
+
+.ambient-background[data-mode="minimal"] .ambient-wallpaper-image,
+.ambient-background[data-mode="minimal"] .ambient-wallpaper-overlay,
+.ambient-background[data-mode="minimal"] .ambient-glow,
+.ambient-background[data-mode="minimal"] .ambient-hud-canvas {
+  display: none;
+}
+
+.ambient-glow {
+  z-index: 2;
+}
+
+.ambient-hud-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
 /* ---------------- Ambient Background Blobs ---------------- */
 .ambient-glow {
-  position: fixed;
+  position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  z-index: 0;
   display: none;
 }
 
@@ -614,7 +671,7 @@ body {
 /* ---------------- Main Layout Structure ---------------- */
 .app-wrapper {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   max-width: 1320px;
   margin: 0 auto;
   padding: 24px 28px 48px;
@@ -627,12 +684,13 @@ body {
 /* Glass Card Component */
 .glass-card {
   background: var(--bg-surface);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
+  backdrop-filter: blur(var(--glass-blur-level));
+  -webkit-backdrop-filter: blur(var(--glass-blur-level));
   border: 1px solid var(--card-border);
   border-radius: 0;
   box-shadow: var(--shadow-card);
-  transition: border-color var(--trans-smooth), background var(--trans-smooth), box-shadow var(--trans-smooth);
+  transition: border-color var(--trans-smooth), background var(--trans-smooth), box-shadow var(--trans-smooth), backdrop-filter var(--trans-smooth);
 }
 
 .creator-footer {
@@ -728,6 +786,8 @@ body {
 
 /* ---------------- Header ---------------- */
 .app-header {
+  position: relative;
+  z-index: 4;
   padding: 16px 24px;
   display: flex;
   align-items: center;
@@ -826,9 +886,75 @@ body {
 }
 
 .header-actions {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.backdrop-settings-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 20;
+  width: min(276px, calc(100vw - 28px));
+  padding: 16px;
+  border: 1px solid var(--card-border);
+  background: color-mix(in srgb, var(--bg-surface-elevated) 92%, transparent);
+  color: var(--text-primary);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.backdrop-settings-title {
+  margin-bottom: 12px;
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.backdrop-mode-options {
+  display: grid;
+  gap: 6px;
+}
+
+.backdrop-mode-option {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--card-border);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.74rem;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--trans-fast), border-color var(--trans-fast), background var(--trans-fast);
+}
+
+.backdrop-mode-option:hover,
+.backdrop-mode-option.active {
+  border-color: var(--accent-purple);
+  background: var(--accent-purple-light);
+  color: var(--text-primary);
+}
+
+.backdrop-blur-label {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+  margin-bottom: 8px;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.backdrop-blur-label output {
+  color: var(--accent-purple);
+}
+
+.backdrop-blur-slider {
+  margin: 4px 0;
 }
 
 .header-brand-badge {
@@ -2482,6 +2608,13 @@ input:checked + .slider:before {
 }
 
 @media (max-width: 640px) {
+  .header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
   .app-wrapper {
     padding: 16px 14px 32px;
     gap: 16px;

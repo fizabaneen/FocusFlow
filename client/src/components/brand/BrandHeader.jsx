@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Moon, Settings, Sun, Volume2, VolumeX } from 'lucide-react';
+import BackdropControl from '../background/BackdropControl.jsx';
 import FocusFlowLogo from './FocusFlowLogo.jsx';
 import HeaderBadge from './HeaderBadge.jsx';
 
@@ -12,9 +13,13 @@ function getGreeting(date = new Date()) {
 }
 
 export default function BrandHeader({
+  backdropMode,
+  blurLevel,
   soundEnabled,
   stats,
   theme,
+  onBackdropModeChange,
+  onBlurLevelChange,
   onOpenSettings,
   onThemeToggle,
   onSoundToggle,
@@ -50,6 +55,12 @@ export default function BrandHeader({
       </div>
 
       <div className="header-actions">
+        <BackdropControl
+          mode={backdropMode}
+          blurLevel={blurLevel}
+          onModeChange={onBackdropModeChange}
+          onBlurLevelChange={onBlurLevelChange}
+        />
         <button
           className="header-btn icon-only"
           type="button"

@@ -1,4 +1,5 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { BACKDROP_MODES } from './components/background/BackdropControl.jsx';
 import BrandHeader from './components/brand/BrandHeader.jsx';
 import CreatorFooter from './components/brand/CreatorFooter.jsx';
 import AppLayout from './components/layout/AppLayout.jsx';
@@ -8,9 +9,28 @@ import TimerPanel from './components/timer/TimerPanel.jsx';
 import { useFocusFlow } from './hooks/useFocusFlow.js';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts.js';
 
+function loadBackdropMode() {
+  const savedMode = localStorage.getItem('focusflow_backdrop_mode');
+  return BACKDROP_MODES.includes(savedMode) ? savedMode : 'wallpaper';
+}
+
+function loadBlurLevel() {
+  const savedLevel = localStorage.getItem('focusflow_blur_level');
+  if (savedLevel === null) return 14;
+  const parsedLevel = Number(savedLevel);
+  return Number.isFinite(parsedLevel) ? Math.min(24, Math.max(0, parsedLevel)) : 14;
+}
+
 export default function App() {
   const flow = useFocusFlow();
   const taskInputRef = useRef(null);
+  const [backdropMode, setBackdropMode] = useState(loadBackdropMode);
+  const [blurLevel, setBlurLevel] = useState(loadBlurLevel);
+
+  useEffect(() => {
+    localStorage.setItem('focusflow_backdrop_mode', backdropMode);
+    localStorage.setItem('focusflow_blur_level', String(blurLevel));
+  }, [backdropMode, blurLevel]);
 
   useKeyboardShortcuts({
     isRunning: flow.isRunning,
@@ -25,11 +45,19 @@ export default function App() {
     <>
       <AppLayout
         canvasRef={flow.canvasRef}
+        backdropMode={backdropMode}
+        blurLevel={blurLevel}
+        isTimerRunning={flow.isRunning && flow.mode === 'pomodoro'}
+        persona={flow.persona}
         header={(
           <BrandHeader
+            backdropMode={backdropMode}
+            blurLevel={blurLevel}
             soundEnabled={flow.soundEnabled}
             stats={flow.stats}
             theme={flow.theme}
+            onBackdropModeChange={setBackdropMode}
+            onBlurLevelChange={setBlurLevel}
             onOpenSettings={flow.openSettings}
             onThemeToggle={flow.toggleTheme}
             onSoundToggle={flow.toggleSound}
