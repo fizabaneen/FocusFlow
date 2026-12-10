@@ -10,6 +10,7 @@ const STORAGE_KEYS = {
   TASKS: 'focusflow_tasks',
   SETTINGS: 'focusflow_settings',
   THEME: 'focusflow_theme',
+  PERSONA: 'focusflow_persona',
   STATS: 'focusflow_stats',
   SOUND_ENABLED: 'focusflow_sound_enabled',
   PIANO_VOLUME: 'focusflow_piano_volume',
@@ -42,6 +43,13 @@ let lastTickTimestamp = null;
 let sessionsCompleted = 0;
 let totalFocusMinutes = 0;
 let activeFocusedTaskId = null;
+
+function getLocalDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
 
 // SVG Ring Circumference (r = 138)
 const RING_RADIUS = 138;
@@ -314,6 +322,10 @@ function loadStorage() {
   const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'dark';
   document.documentElement.setAttribute('data-theme', savedTheme);
 
+  // Load Focus Persona
+  const savedPersona = localStorage.getItem(STORAGE_KEYS.PERSONA) || 'classic';
+  applyPersona(savedPersona, false, false);
+
   // Load Settings
   const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
   if (savedSettings) {
@@ -336,8 +348,12 @@ function loadStorage() {
   if (savedStats) {
     try {
       const stats = JSON.parse(savedStats);
-      sessionsCompleted = stats.sessionsCompleted || 0;
-      totalFocusMinutes = stats.totalFocusMinutes || 0;
+      if (stats.date === getLocalDateKey()) {
+        sessionsCompleted = stats.sessionsCompleted || 0;
+        totalFocusMinutes = stats.totalFocusMinutes || 0;
+      } else {
+        saveStats();
+      }
     } catch (e) {}
   }
 
@@ -395,7 +411,11 @@ function saveSettings() {
 function saveStats() {
   localStorage.setItem(
     STORAGE_KEYS.STATS,
-    JSON.stringify({ sessionsCompleted, totalFocusMinutes })
+    JSON.stringify({
+      sessionsCompleted,
+      totalFocusMinutes,
+      date: getLocalDateKey(),
+    })
   );
 }
 
@@ -605,6 +625,15 @@ function updateStatsUI() {
   if (totalMinsElem) {
     totalMinsElem.textContent = totalFocusMinutes;
   }
+
+  const targetMinutes = settings.pomodoro * 4;
+  const summaryProgress = document.getElementById('focus-summary-progress');
+  const summaryTrack = summaryProgress && summaryProgress.parentElement;
+  const summaryTarget = document.getElementById('focus-summary-target');
+  const progressPercent = Math.min(100, Math.round((totalFocusMinutes / targetMinutes) * 100));
+  if (summaryProgress) summaryProgress.style.width = `${progressPercent}%`;
+  if (summaryTrack) summaryTrack.setAttribute('aria-valuenow', progressPercent);
+  if (summaryTarget) summaryTarget.textContent = `${totalFocusMinutes} / ${targetMinutes} min goal`;
 }
 
 function updateBadgeDurations() {
@@ -888,6 +917,7 @@ function applySettings() {
 
   saveSettings();
   updateBadgeDurations();
+  updateStatsUI();
 
   // If timer is not running, adjust current duration
   if (!isRunning) {
@@ -914,6 +944,30 @@ const pianoAudio = document.getElementById('piano-audio');
 const pianoTrackSelect = document.getElementById('piano-track-select');
 const pianoVolumeSlider = document.getElementById('piano-volume-slider');
 const pianoVolDisplay = document.getElementById('piano-vol-display');
+
+const personaThemeSelect = document.getElementById('persona-theme-select');
+
+function applyPersona(persona, announce = true, setPreferredTheme = true) {
+  const allowed = ['classic', 'batman', 'superman', 'spiderman', 'powerpuff', 'doraemon'];
+  const selected = allowed.includes(persona) ? persona : 'classic';
+
+  document.documentElement.setAttribute('data-persona', selected);
+  if (personaThemeSelect) personaThemeSelect.value = selected;
+
+  if (setPreferredTheme) {
+    const preferredTheme = selected === 'powerpuff' || selected === 'doraemon' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', preferredTheme);
+    localStorage.setItem(STORAGE_KEYS.THEME, preferredTheme);
+  }
+
+  localStorage.setItem(STORAGE_KEYS.PERSONA, selected);
+  if (announce) {
+    const label = personaThemeSelect && personaThemeSelect.selectedOptions[0]
+      ? personaThemeSelect.selectedOptions[0].textContent
+      : selected;
+    showToast(`Focus persona changed to ${label}`);
+  }
+}
 
 function toggleTheme() {
   const current = document.documentElement.getAttribute('data-theme') || 'dark';
@@ -975,10 +1029,13 @@ function togglePianoMusic() {
       playPromise
         .then(() => {
           ambientAudioBtn.classList.add('active');
+          ambientAudioBtn.setAttribute('aria-pressed', 'true');
           if (ambientBtnLabel) ambientBtnLabel.textContent = 'Playing Piano';
           showToast('Solo Piano Ambience playing');
         })
         .catch((err) => {
+          ambientAudioBtn.classList.remove('active');
+          ambientAudioBtn.setAttribute('aria-pressed', 'false');
           console.warn('Audio playback error:', err);
           showToast('Click anywhere on the page to start audio');
         });
@@ -986,6 +1043,7 @@ function togglePianoMusic() {
   } else {
     pianoAudio.pause();
     ambientAudioBtn.classList.remove('active');
+    ambientAudioBtn.setAttribute('aria-pressed', 'false');
     if (ambientBtnLabel) ambientBtnLabel.textContent = 'Solo Piano Ambience';
     showToast('Solo Piano Ambience paused');
   }
@@ -1084,6 +1142,11 @@ function setupEventListeners() {
 
   // Theme & Sound & Ambient Toggles
   themeToggleBtn.addEventListener('click', toggleTheme);
+  if (personaThemeSelect) {
+    personaThemeSelect.addEventListener('change', (event) => {
+      applyPersona(event.target.value);
+    });
+  }
   soundToggleBtn.addEventListener('click', toggleSound);
   ambientAudioBtn.addEventListener('click', togglePianoMusic);
 
