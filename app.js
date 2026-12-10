@@ -229,7 +229,7 @@ class ConfettiSystem {
   }
 
   burst(count = 70) {
-    const colors = ['#C084FC', '#818CF8', '#34D399', '#F472B6', '#FBBF24', '#60A5FA'];
+    const colors = ['#E63946', '#FFFFFF', '#0A0A0A', '#262626'];
     for (let i = 0; i < count; i++) {
       this.particles.push({
         x: this.canvas.width / 2 + (Math.random() - 0.5) * 300,
