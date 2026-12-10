@@ -197,6 +197,7 @@ export function useFocusFlow() {
       pomodoroCount: 0,
       createdAt: Date.now(),
     }, ...current]);
+    setFilter('all');
     audio.playTick();
     notify('Task added to list');
     return true;
