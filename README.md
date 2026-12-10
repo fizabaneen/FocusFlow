@@ -1,74 +1,120 @@
 # FocusFlow
 
-FocusFlow is a Pomodoro timer and task manager organized as an npm-workspaces monorepo. The React client is built with Vite and Tailwind CSS; the Express server provides the API, Pexels-backed wallpaper endpoint, and production client hosting.
+FocusFlow is a Pomodoro timer and task manager for intentional work. It is an npm-workspaces monorepo with a React 19 + Vite client and an Express API, designed to deploy together on Vercel.
 
 ## Requirements
 
 - Node.js 20.19+ or 22.12+
-- npm 10 or newer
+- npm 10+
 
-## Development
+## Getting started
 
-Install dependencies and run both workspaces:
+Install dependencies from the repository root:
 
 ```sh
 npm install
+```
+
+Create local environment files from the examples. In PowerShell:
+
+```powershell
+Copy-Item client/.env.example client/.env
+Copy-Item server/.env.example server/.env
+```
+
+Or in macOS/Linux:
+
+```sh
+cp client/.env.example client/.env
+cp server/.env.example server/.env
+```
+
+Optionally set `PEXELS_API_KEY` in `server/.env` for Pexels wallpapers. Without a key, the API returns curated Unsplash wallpapers. Environment files are ignored by Git.
+
+Run the client and API together:
+
+```sh
 npm run dev
 ```
 
-The client runs at `http://localhost:5173`, and the Express server runs at `http://localhost:5000`. The server health endpoint is `http://localhost:5000/api/health`.
+The Vite client is at `http://localhost:5173`; the Express API is at `http://localhost:5000`. Check `http://localhost:5000/api/health` for server health. The Vite development server proxies `/api` requests to Express. The client and server can also be started separately with `npm run dev:client` and `npm run dev:server`.
 
-The client and server each have `.env.example` files. Their local `.env` files are ignored by Git. Set `PEXELS_API_KEY` in `server/.env` to enable Pexels wallpapers; without a key, the API serves curated Unsplash fallbacks.
-
-Run either workspace independently:
-
-```sh
-npm run dev:client
-npm run dev:server
-```
-
-`GET /api/wallpapers?theme=classic` supports the app's theme IDs and returns themed wallpaper URLs. Wallpaper settings are available from the header; the HUD animation pulses while a Pomodoro is running.
-
-## Production
-
-Build the client, then start the server with `NODE_ENV=production` so Express serves `client/dist`:
+Build the client with:
 
 ```sh
 npm run build
 ```
 
-On PowerShell:
-
-```powershell
-$env:NODE_ENV = "production"
-npm start
-```
-
-## Repository structure
+## Architecture
 
 ```text
+api/
+  [...path].js                        Vercel serverless Express function
 client/
-  public/assets/audio/      Local piano tracks
+  public/
+    assets/audio/                     Bundled piano ambience tracks
+    favicon.svg
   src/
-    components/             Brand, timer, task, audio, layout, and background UI
-    config/                 Theme palettes, app constants, and local-storage adapters
-    hooks/                  Timer, audio, keyboard, confetti, and toast behavior
+    components/
+      audio/                          Ambient audio player
+      background/                     Wallpaper, HUD, and backdrop controls
+      brand/                          Logo, header badge, and creator footer
+      layout/                          App layout, settings, and toasts
+      tasks/                          Task composer, list, and task rows
+      timer/                          Timer ring, modes, controls, and themes
+    config/                            Themes and app configuration
+    hooks/                             Timer, audio, and keyboard behavior
     App.jsx
     main.jsx
     styles.css
 server/
-  src/
-    app.js                  Express middleware and production static hosting
-    index.js                HTTP server bootstrap
+  index.js                             Shared Express export and local entrypoint
   routes/
-    wallpapers.js           Pexels wallpaper search and curated fallbacks
+    wallpapers.js                      Themed Pexels API and curated fallback
+  src/
+    app.js                             Express app, API routes, and local static hosting
+vercel.json                            Vercel build and SPA rewrite configuration
 ```
 
-## Features
+## Hero & HUD themes
 
-- Three Pomodoro modes, configurable durations, an animated circular timer, and focus streak tracking
-- Task creation, categories, priorities, completion, filters, and timer-linked focus tasks
-- Local persistence for tasks, settings, themes, and daily focus statistics
-- Seven animated Hero & HUD themes, dark/light modes, keyboard shortcuts, completion chimes, and confetti
-- Local piano ambience with selectable tracks and volume control
-- Creator and Team Lyntica attribution
+Choose a theme above the timer to update accent colors, glow, and badges:
+
+| Theme | Style |
+| --- | --- |
+| Classic Noir | Matte black with crimson accents (default) |
+| Stark HUD | Crimson and arc-reactor gold |
+| Web-Slinger | Web red and electric blue |
+| Dark Knight | Tactical charcoal and bat-yellow |
+| Vibranium Pulse | Midnight black and neon violet |
+| Powerpuff | Pink, cyan, and lime |
+| Robo-Cat | Sky blue, red, and bell yellow |
+
+The backdrop control switches between wallpaper with animated HUD, a minimal solid background, and adjustable blur. Wallpaper images use the Pexels API when configured and curated fallbacks otherwise.
+
+## Keyboard shortcuts
+
+Shortcuts are disabled while typing in an input, select, or text area.
+
+| Key | Action |
+| --- | --- |
+| `Space` | Start or pause the timer |
+| `R` | Reset the timer |
+| `S` | Skip to the next timer mode |
+| `/` | Focus the quick-task input |
+| `Escape` | Close the settings dialog |
+
+## Deploy to Vercel
+
+Import the repository into Vercel and use the repository root as the project root. The root `vercel.json` installs workspace dependencies, builds `@focusflow/client`, publishes `client/dist`, routes `/api/*` to the Express serverless function, and rewrites other paths to the SPA entrypoint.
+
+Set `PEXELS_API_KEY` in Vercel project environment variables if you want live Pexels wallpapers; it is optional. Do not set `VITE_API_BASE_URL` for the combined deployment: production requests use the same-origin relative `/api/wallpapers` path. For local development, the client `.env.example` points to `http://localhost:5000`.
+
+## Creator and agency
+
+- [Fiza Baneen Khan](https://www.fizabaneen.com) - [GitHub](https://github.com/fizabaneen), [LinkedIn](https://linkedin.com/in/fizabaneen), [X](https://x.com)
+- [Team Lyntica](https://www.lyntica.com)
+
+## License
+
+FocusFlow is available under the [MIT License](./LICENSE).

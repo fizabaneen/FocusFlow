@@ -2,7 +2,9 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { getTheme } from '../../config/themes.js';
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+const API_BASE_URL = import.meta.env.PROD
+  ? ''
+  : (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 const PARTICLES = Array.from({ length: 42 }, (_, index) => ({
   x: ((index * 197 + 31) % 997) / 997,
   y: ((index * 379 + 17) % 991) / 991,
