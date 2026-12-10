@@ -9,6 +9,9 @@ import TimerPanel from './components/timer/TimerPanel.jsx';
 import { useFocusFlow } from './hooks/useFocusFlow.js';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts.js';
 
+const DEFAULT_BLUR_LEVEL = 20;
+const BLUR_PREFERENCE_VERSION = '2';
+
 function loadBackdropMode() {
   const savedMode = localStorage.getItem('focusflow_backdrop_mode');
   return BACKDROP_MODES.includes(savedMode) ? savedMode : 'wallpaper';
@@ -16,9 +19,18 @@ function loadBackdropMode() {
 
 function loadBlurLevel() {
   const savedLevel = localStorage.getItem('focusflow_blur_level');
-  if (savedLevel === null) return 14;
+  const savedVersion = localStorage.getItem('focusflow_blur_level_version');
+  if (
+    savedVersion !== BLUR_PREFERENCE_VERSION
+    && (savedLevel === null || Number(savedLevel) === 14)
+  ) {
+    return DEFAULT_BLUR_LEVEL;
+  }
+  if (savedLevel === null) return DEFAULT_BLUR_LEVEL;
   const parsedLevel = Number(savedLevel);
-  return Number.isFinite(parsedLevel) ? Math.min(24, Math.max(0, parsedLevel)) : 14;
+  return Number.isFinite(parsedLevel)
+    ? Math.min(24, Math.max(0, parsedLevel))
+    : DEFAULT_BLUR_LEVEL;
 }
 
 export default function App() {
@@ -30,6 +42,7 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('focusflow_backdrop_mode', backdropMode);
     localStorage.setItem('focusflow_blur_level', String(blurLevel));
+    localStorage.setItem('focusflow_blur_level_version', BLUR_PREFERENCE_VERSION);
   }, [backdropMode, blurLevel]);
 
   useKeyboardShortcuts({

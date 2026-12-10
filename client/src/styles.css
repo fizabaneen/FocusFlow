@@ -31,7 +31,7 @@
   --shadow-glow-purple: none;
   --shadow-glow-green: none;
   --shadow-glow-pink: none;
-  --glass-blur-level: 14px;
+  --glass-blur-level: 20px;
 }
 
 /* ================= DARK THEME (DEFAULT) ================= */
@@ -684,7 +684,7 @@ html[data-theme="light"] .ambient-wallpaper-overlay {
 /* Glass Card Component */
 .glass-card {
   background: var(--bg-surface);
-  background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
+  background: color-mix(in srgb, var(--bg-surface) 66%, transparent);
   backdrop-filter: blur(var(--glass-blur-level));
   -webkit-backdrop-filter: blur(var(--glass-blur-level));
   border: 1px solid var(--card-border);
@@ -702,6 +702,9 @@ html[data-theme="light"] .ambient-wallpaper-overlay {
   padding: 20px 24px;
   border: 1px solid var(--card-border);
   background: var(--bg-surface);
+  background: color-mix(in srgb, var(--bg-surface) 66%, transparent);
+  backdrop-filter: blur(var(--glass-blur-level));
+  -webkit-backdrop-filter: blur(var(--glass-blur-level));
   color: var(--text-secondary);
 }
 
@@ -900,11 +903,11 @@ html[data-theme="light"] .ambient-wallpaper-overlay {
   width: min(276px, calc(100vw - 28px));
   padding: 16px;
   border: 1px solid var(--card-border);
-  background: color-mix(in srgb, var(--bg-surface-elevated) 92%, transparent);
+  background: color-mix(in srgb, var(--bg-surface-elevated) 84%, transparent);
   color: var(--text-primary);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
 }
 
 .backdrop-settings-title {
