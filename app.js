@@ -51,9 +51,9 @@ function getLocalDateKey(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
-// SVG Ring Circumference (r = 138)
-const RING_RADIUS = 138;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS; // ~867.08
+// SVG Ring Circumference (r = 145)
+const RING_RADIUS = 145;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 // ==========================================
 // 2. AUDIO SYNTHESIS ENGINE (Web Audio API)

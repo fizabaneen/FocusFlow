@@ -827,6 +827,7 @@ html[data-theme="light"] .moon-icon {
   grid-template-columns: 1fr 1.15fr;
   gap: 24px;
   align-items: stretch;
+  padding-bottom: 48px;
 }
 
 .panel {
@@ -851,20 +852,22 @@ html[data-theme="light"] .moon-icon {
   display: flex;
   background: var(--bg-surface-elevated);
   border: 1px solid var(--card-border);
-  padding: 5px;
+  padding: 4px;
   border-radius: var(--radius-full);
-  gap: 4px;
+  gap: 2px;
   width: 100%;
   max-width: 420px;
+  overflow: hidden;
 }
 
 .mode-tab {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 9px 12px;
+  padding: 9px 8px;
   border-radius: var(--radius-full);
   border: none;
   background: transparent;
@@ -872,6 +875,7 @@ html[data-theme="light"] .moon-icon {
   font-family: var(--font-body);
   font-size: 0.82rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: all var(--trans-smooth);
   position: relative;
@@ -884,7 +888,20 @@ html[data-theme="light"] .moon-icon {
 .mode-tab.active {
   background: var(--bg-surface);
   color: var(--text-primary);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 0 0 1px var(--card-border);
+  box-shadow: inset 0 0 0 1px var(--card-border), 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.timer-mode-tabs .mode-tab {
+  border-radius: var(--radius-full);
+}
+
+.mode-tab .tab-dot,
+.mode-tab .mode-duration-badge {
+  flex-shrink: 0;
+}
+
+.mode-tab > span:not(.tab-dot):not(.mode-duration-badge) {
+  white-space: nowrap;
 }
 
 .tab-dot {
@@ -990,7 +1007,7 @@ html[data-theme="light"] .moon-icon {
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--text-muted);
-  margin-bottom: 2px;
+  margin-bottom: 6px;
   transition: color var(--trans-smooth);
 }
 
@@ -1002,7 +1019,7 @@ html[data-theme="light"] .moon-icon {
   letter-spacing: -0.04em;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
-  margin: 6px 0 12px;
+  margin: 8px 0 18px;
   text-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
 }
 
@@ -1020,7 +1037,8 @@ html[data-theme="light"] .moon-icon {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  max-width: 82%;
+  max-width: 78%;
+  min-width: 0;
   padding: 6px 14px;
   border-radius: var(--radius-full);
   background: var(--bg-surface-elevated);
@@ -1044,6 +1062,7 @@ html[data-theme="light"] .moon-icon {
 }
 
 .active-task-name {
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1060,6 +1079,7 @@ html[data-theme="light"] .moon-icon {
 }
 
 .control-btn {
+  height: 50px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1072,7 +1092,7 @@ html[data-theme="light"] .moon-icon {
 }
 
 .control-btn.primary {
-  padding: 14px 34px;
+  padding: 0 34px;
   border-radius: 0;
   background: var(--accent-purple);
   color: #FFFFFF;
@@ -1092,7 +1112,7 @@ html[data-theme="light"] .moon-icon {
 }
 
 .control-btn.secondary {
-  padding: 12px 20px;
+  padding: 0 20px;
   border-radius: var(--radius-full);
   background: var(--bg-surface-elevated);
   border: 1px solid var(--card-border);
@@ -2288,9 +2308,19 @@ input:checked + .slider:before {
   }
 }
 
+@media (max-height: 700px) and (min-width: 961px) {
+  .timer-visual-container {
+    max-width: 260px;
+  }
+
+  .active-focus-task-pill {
+    max-width: 70%;
+  }
+}
+
 @media (max-width: 640px) {
   .persona-selector {
-    align-items: flex-start;
+    align-items: center;
   }
 
   .timer-footer-stats {
@@ -2338,7 +2368,7 @@ input:checked + .slider:before {
 
   .mode-tab {
     font-size: 0.74rem;
-    padding: 7px 8px;
+    padding: 7px 4px;
   }
 
   .mode-duration-badge {
@@ -2346,7 +2376,7 @@ input:checked + .slider:before {
   }
 
   .control-btn.primary {
-    padding: 12px 24px;
+    padding: 0 24px;
     font-size: 0.94rem;
   }
 
