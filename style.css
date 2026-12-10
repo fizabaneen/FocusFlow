@@ -782,7 +782,7 @@ body {
   width: 48px;
   height: 26px;
   border-radius: var(--radius-full);
-  background: var(--card-border);
+  background: var(--ring-track);
   display: flex;
   align-items: center;
   padding: 2px;
