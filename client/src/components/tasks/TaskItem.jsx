@@ -13,10 +13,12 @@ export default function TaskItem({
       className={`task-item ${task.completed ? 'completed' : ''} ${active ? 'is-focus-active' : ''}`}
       data-id={task.id}
       layout
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.18 }}
+      initial={{ opacity: 0, y: 12, scale: 0.97 }}
+      animate={{ opacity: task.completed ? 0.55 : 1, y: 0, scale: task.completed ? 0.99 : 1 }}
+      exit={{ opacity: 0, y: -10, scale: 0.97 }}
+      whileHover={{ y: -2 }}
+      whileTap={{ scale: 0.99 }}
+      transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.75 }}
     >
       <div className="task-left-section">
         <button

@@ -51,6 +51,7 @@ export function useFocusFlow() {
   const [totalDuration, setTotalDuration] = useState(() => getDuration('pomodoro', settings));
   const [timeRemaining, setTimeRemaining] = useState(() => getDuration('pomodoro', settings));
   const [isRunning, setIsRunning] = useState(false);
+  const [focusCompletionPulse, setFocusCompletionPulse] = useState(0);
   const [activeTaskId, setActiveTaskId] = useState(null);
   const [filter, setFilter] = useState('all');
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -108,6 +109,7 @@ export function useFocusFlow() {
     burst(80);
 
     if (mode === 'pomodoro') {
+      setFocusCompletionPulse((current) => current + 1);
       const nextStats = {
         sessionsCompleted: stats.sessionsCompleted + 1,
         totalFocusMinutes: stats.totalFocusMinutes + settings.pomodoro,
@@ -340,6 +342,7 @@ export function useFocusFlow() {
     deleteTask,
     dismissToast: dismiss,
     filter,
+    focusCompletionPulse,
     isRunning,
     mode,
     notify,
@@ -359,6 +362,7 @@ export function useFocusFlow() {
     testChime,
     theme,
     timeRemaining,
+    toggleTaskCompletion,
     toggleSound,
     toggleTheme,
     toggleTimer,

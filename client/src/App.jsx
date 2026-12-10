@@ -69,6 +69,7 @@ export default function App() {
       >
         <TimerPanel
           activeTask={flow.taskInFocus}
+          focusCompletionPulse={flow.focusCompletionPulse}
           isRunning={flow.isRunning}
           mode={flow.mode}
           persona={flow.persona}

@@ -7,6 +7,7 @@ import PersonaThemeSelector from './PersonaThemeSelector.jsx';
 
 export default function TimerPanel({
   activeTask,
+  focusCompletionPulse,
   isRunning,
   mode,
   persona,
@@ -31,6 +32,7 @@ export default function TimerPanel({
       <TimerModeTabs mode={mode} settings={settings} onChange={onModeChange} />
       <TimerRing
         activeTask={activeTask}
+        focusCompletionPulse={focusCompletionPulse}
         isRunning={isRunning}
         mode={mode}
         progress={progress}

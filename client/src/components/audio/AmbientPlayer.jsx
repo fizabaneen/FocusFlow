@@ -1,5 +1,7 @@
-import { Pause, Piano, Play } from 'lucide-react';
+import { Pause, Piano } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+
+const WAVEFORM_BARS = [0.85, 1.2, 0.72, 1.45, 0.88, 1.2, 0.75];
 
 export default function AmbientPlayer({
   onError,
@@ -45,8 +47,10 @@ export default function AmbientPlayer({
           <span className="ambient-track-title">{playing ? 'Playing Piano' : 'Solo Piano Ambience'}</span>
           <span className="ambient-track-caption">Ambient audio</span>
         </span>
-        <span className="ambient-waveform" aria-hidden="true">
-          <i /><i /><i /><i />
+        <span className={`ambient-waveform ${playing ? 'is-playing' : ''}`} aria-hidden="true">
+          {WAVEFORM_BARS.map((peak, index) => (
+            <i key={index} style={{ '--bar-peak': peak, animationDelay: `${index * -75}ms` }} />
+          ))}
         </span>
       </button>
     </div>

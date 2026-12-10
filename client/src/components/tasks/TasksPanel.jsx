@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
 import TaskComposer from './TaskComposer.jsx';
@@ -50,7 +51,7 @@ export default function TasksPanel({
       <div className="tasks-toolbar">
         <div className="filter-pills" role="tablist" aria-label="Filter tasks">
           {FILTERS.map(({ value, label }) => (
-            <button
+            <motion.button
               className={`filter-pill ${filter === value ? 'active' : ''}`}
               data-filter={value}
               role="tab"
@@ -58,9 +59,11 @@ export default function TasksPanel({
               type="button"
               key={value}
               onClick={() => onChangeFilter(value)}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: 'spring', stiffness: 480, damping: 28 }}
             >
               {label} <span className="filter-count">{counts[value]}</span>
-            </button>
+            </motion.button>
           ))}
         </div>
         <button

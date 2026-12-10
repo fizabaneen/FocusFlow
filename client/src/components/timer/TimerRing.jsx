@@ -1,8 +1,9 @@
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { RING_CIRCUMFERENCE } from '../../config/constants.js';
 
 export default function TimerRing({
   activeTask,
+  focusCompletionPulse,
   isRunning,
   mode,
   progress,
@@ -12,6 +13,19 @@ export default function TimerRing({
   return (
     <div className="timer-visual-container">
       <div className={`timer-circle-wrapper ${isRunning ? 'timer-running' : ''}`}>
+        <AnimatePresence initial={false}>
+          {focusCompletionPulse > 0 && (
+            <motion.div
+              key={focusCompletionPulse}
+              className="timer-completion-aura"
+              aria-hidden="true"
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: [0, 0.8, 0], scale: [0.94, 1.04, 1.12] }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1.25, ease: 'easeInOut' }}
+            />
+          )}
+        </AnimatePresence>
         <svg className="progress-ring" viewBox="0 0 320 320" width="100%" height="100%" aria-hidden="true">
           <circle className="progress-ring-bg" cx="160" cy="160" r="145" strokeWidth="12" />
           <motion.circle
