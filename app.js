@@ -594,7 +594,7 @@ function advanceToNextSession(byUser = false) {
 function updateStatsUI() {
   const ratioText = document.getElementById('pomo-streak-text');
   const streakCount = sessionsCompleted % 4;
-  ratioText.textContent = `${streakCount} / 4 Sessions`;
+  if (ratioText) ratioText.textContent = `${streakCount} / 4`;
 
   const dots = document.querySelectorAll('.pomo-dot');
   dots.forEach((dot, index) => {
