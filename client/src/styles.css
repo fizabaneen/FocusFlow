@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* ==========================================================================
    FocusFlow — Aesthetic Design System & Styles
    Cozy Minimalist Dark & Light Theme with Glassmorphism
@@ -625,9 +629,9 @@ body {
 .brand-title {
   font-family: var(--font-display);
   font-size: 1.35rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--text-primary);
+  color: var(--accent-purple);
 }
 
 .brand-tagline {

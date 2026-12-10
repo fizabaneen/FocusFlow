@@ -1,60 +1,69 @@
-# 🌸 FocusFlow — Cozy Pomodoro Timer & Aesthetic Task Manager  
+# FocusFlow
 
-**FocusFlow** is a modern, cozy, minimalist dark/soft-mode web application inspired by productivity workspaces like LifeAt and Flocus. Built with vanilla HTML5, modern CSS with glassmorphism, and vanilla JavaScript.
+FocusFlow is a Pomodoro timer and task manager organized as an npm-workspaces monorepo. The React client is built with Vite and Tailwind CSS; the Express server provides the API entry point and serves the production client build.
 
---- 
-    
-## ✨ Features & Highlights
-  
-### 1. ⏱️ Pomodoro Timer Module
-- **Modes**: Pomodoro (25 min), Short Break (5 min), Long Break (15 min) with custom duration settings.
-- **Circular SVG Progress Ring**: Real-time smooth stroke animation with glowing gradient strokes.
-- **Linked Active Task**: Click the target icon on any task to bind it directly to the Pomodoro timer countdown.
-- **Accurate Timing**: Drift-free timestamp delta calculation (`Date.now()`).
-- **Session Streak Tracker**: Tracks your 4-cycle Pomodoro streak and total minutes focused today.
-- **Audio & Celebrations**: Gentle Tibetan Singing Bowl chime synthesized with the **Web Audio API** and celebratory confetti burst when sessions wrap up!
+## Requirements
 
-### 2. 📝 Aesthetic To-Do List Module
-- **Quick Task Addition**: Category pills (*Work*, *Study*, *Personal*, *Creative*) and priority tags (*High*, *Medium*, *Low*). Press <kbd>Enter</kbd> to add instantly.
-- **Completion & Progress Tracking**: Animated checkboxes with smooth strikethrough effects and dynamic completion progress bar.
-- **Filter Tabs**: Toggle between *All*, *Active*, and *Completed* tasks with live count badges.
-- **Confetti Milestone**: When all tasks for the day are finished, an automated celebratory confetti shower triggers.
-- **Local Persistence**: Tasks, timer stats, and configurations are automatically saved in browser `localStorage`.
+- Node.js 20.19+ or 22.12+
+- npm 10 or newer
 
-### 3. 🎨 Aesthetic UI / UX Polish
-- **Glassmorphism & Ambient Glow**: Frosted glass panels (`backdrop-filter: blur(24px)`), smooth border accents, and background glow orbs.
-- **Dual Themes**: Toggle between **Cozy Charcoal Dark** (`#121318`) and **Warm Sand Light** (`#F6F4EE`) mode.
-- **Solo Piano Ambience Player**: Built-in HTML5 player using local high-quality solo piano recordings (`Assets/piano.mp3` & `piano-music.mp3`) with seamless looping, live volume control, and track switching in Settings.
-- **Synthesized Tibetan Bell Chime**: Soothing harmonic singing bowl chime on session completion.
-- **Live Dynamic Greeting**: Greets you according to the time of day (*morning*, *afternoon*, *evening*, *late night*).
+## Development
 
-### 4. ⌨️ Keyboard Shortcuts
-- <kbd>Space</kbd> — Start / Pause Pomodoro Timer
-- <kbd>R</kbd> — Reset current session
-- <kbd>S</kbd> — Skip to next session
-- <kbd>/</kbd> — Quick focus on task input field
-- <kbd>Esc</kbd> — Close settings dialog
+Install dependencies and run both workspaces:
 
----
+```sh
+npm install
+npm run dev
+```
 
-## 🚀 How to Run Locally
+The client runs at `http://localhost:5173`, and requests to `/api` are proxied to the Express server at `http://localhost:3000`. The server health endpoint is `http://localhost:3000/api/health`.
+Set `PORT` to change the server's default port of `3000`.
 
-You can run FocusFlow in any web browser:
+Run either workspace independently:
 
-1. **Directly open the file**:
-   Double click [index.html](file:///c:/Users/Fiza_B/Documents/New%20folder/To-Do-List-Pomodoro-App/index.html) in your browser.
+```sh
+npm run dev:client
+npm run dev:server
+```
 
-2. **Using a local development server**:
-   ```bash
-   # In terminal:
-   python -m http.server 8080
-   ```
-   Then open [http://localhost:8080](http://localhost:8080) in your web browser.
+## Production
 
----
+Build the client, then start the server with `NODE_ENV=production` so Express serves `client/dist`:
 
-## 📁 File Structure
+```sh
+npm run build
+```
 
-- [index.html](file:///c:/Users/Fiza_B/Documents/New%20folder/To-Do-List-Pomodoro-App/index.html) — Semantic HTML5 markup, SVG gradients & rings, glassmorphic cards, settings modal.
-- [style.css](file:///c:/Users/Fiza_B/Documents/New%20folder/To-Do-List-Pomodoro-App/style.css) — Custom CSS variables, glassmorphic design system, typography, animations, dark/light themes.
-- [app.js](file:///c:/Users/Fiza_B/Documents/New%20folder/To-Do-List-Pomodoro-App/app.js) — Web Audio API harmonic chime & rain synthesizer, timer engine, task manager, confetti canvas, and local storage.
+On PowerShell:
+
+```powershell
+$env:NODE_ENV = "production"
+npm start
+```
+
+## Repository structure
+
+```text
+client/
+  public/assets/audio/      Local piano tracks
+  src/
+    components/             Brand, timer, task, audio, layout, and background UI
+    config/                 App constants and local-storage adapters
+    hooks/                  Timer, audio, keyboard, confetti, and toast behavior
+    App.jsx
+    main.jsx
+    styles.css
+server/
+  src/
+    app.js                  Express routes and production static hosting
+    index.js                HTTP server bootstrap
+```
+
+## Features
+
+- Three Pomodoro modes, configurable durations, an animated circular timer, and focus streak tracking
+- Task creation, categories, priorities, completion, filters, and timer-linked focus tasks
+- Local persistence for tasks, settings, themes, and daily focus statistics
+- Six focus personas, dark/light themes, keyboard shortcuts, completion chimes, and confetti
+- Local piano ambience with selectable tracks and volume control
+- Creator and Team Lyntica attribution

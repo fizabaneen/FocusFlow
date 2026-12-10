@@ -1,0 +1,368 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  DEFAULT_SETTINGS,
+  formatTime,
+  getDateKey,
+  getModeTitle,
+  normalizeTrack,
+  PERSONAS,
+  STORAGE_KEYS,
+  TIMER_MODES,
+} from '../config/constants.js';
+import {
+  loadPersona,
+  loadSettings,
+  loadSoundEnabled,
+  loadStats,
+  loadTasks,
+  loadTheme,
+} from '../config/storage.js';
+import { useAudioEngine } from './useAudioEngine.js';
+import { useConfetti } from './useConfetti.js';
+import { useToasts } from './useToasts.js';
+
+function getDuration(mode, settings) {
+  const minutes = mode === 'shortBreak'
+    ? settings.shortBreak
+    : mode === 'longBreak'
+      ? settings.longBreak
+      : settings.pomodoro;
+  return minutes * 60;
+}
+
+function clampSetting(value, minimum, maximum, fallback) {
+  const parsed = Number.parseInt(value, 10);
+  return Math.max(minimum, Math.min(maximum, Number.isNaN(parsed) ? fallback : parsed));
+}
+
+function createTaskId() {
+  return window.crypto?.randomUUID?.()
+    || `task_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+}
+
+export function useFocusFlow() {
+  const [settings, setSettings] = useState(loadSettings);
+  const [tasks, setTasks] = useState(loadTasks);
+  const [stats, setStats] = useState(loadStats);
+  const [theme, setTheme] = useState(loadTheme);
+  const [persona, setPersona] = useState(loadPersona);
+  const [soundEnabled, setSoundEnabled] = useState(loadSoundEnabled);
+  const [mode, setMode] = useState('pomodoro');
+  const [totalDuration, setTotalDuration] = useState(() => getDuration('pomodoro', settings));
+  const [timeRemaining, setTimeRemaining] = useState(() => getDuration('pomodoro', settings));
+  const [isRunning, setIsRunning] = useState(false);
+  const [activeTaskId, setActiveTaskId] = useState(null);
+  const [filter, setFilter] = useState('all');
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const { toasts, notify, dismiss } = useToasts();
+  const { canvasRef, burst } = useConfetti();
+  const audio = useAudioEngine(soundEnabled);
+  const completeSessionRef = useRef(null);
+  const timeRemainingRef = useRef(timeRemaining);
+
+  useEffect(() => {
+    timeRemainingRef.current = timeRemaining;
+  }, [timeRemaining]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(tasks));
+  }, [tasks]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
+    localStorage.setItem(STORAGE_KEYS.pianoTrack, settings.pianoTrack);
+    localStorage.setItem(STORAGE_KEYS.pianoVolume, String(settings.pianoVolume));
+  }, [settings]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.stats, JSON.stringify(stats));
+  }, [stats]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.theme, theme);
+    localStorage.setItem(STORAGE_KEYS.persona, persona);
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.persona = persona;
+  }, [theme, persona]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.soundEnabled, String(soundEnabled));
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    document.title = `(${formatTime(timeRemaining)}) ${getModeTitle(mode)} — FocusFlow`;
+  }, [mode, timeRemaining]);
+
+  const switchMode = useCallback((nextMode, autoStart = false) => {
+    if (!TIMER_MODES.includes(nextMode)) return;
+    const duration = getDuration(nextMode, settings);
+    setIsRunning(false);
+    setMode(nextMode);
+    setTotalDuration(duration);
+    setTimeRemaining(duration);
+    if (autoStart) setIsRunning(true);
+  }, [settings]);
+
+  const handleSessionComplete = useCallback(() => {
+    audio.playBellChime();
+    burst(80);
+
+    if (mode === 'pomodoro') {
+      const nextStats = {
+        sessionsCompleted: stats.sessionsCompleted + 1,
+        totalFocusMinutes: stats.totalFocusMinutes + settings.pomodoro,
+        date: getDateKey(),
+      };
+      setStats(nextStats);
+
+      if (activeTaskId) {
+        setTasks((current) => current.map((task) => (
+          task.id === activeTaskId
+            ? { ...task, pomodoroCount: (task.pomodoroCount || 0) + 1 }
+            : task
+        )));
+      }
+
+      notify('Pomodoro session completed! Time for a breath');
+      const nextMode = nextStats.sessionsCompleted % 4 === 0 ? 'longBreak' : 'shortBreak';
+      switchMode(nextMode, settings.autoStartBreaks);
+      return;
+    }
+
+    notify('Break is over! Ready to return to flow?');
+    switchMode('pomodoro', settings.autoStartPomodoros);
+  }, [activeTaskId, audio, burst, mode, notify, settings, stats, switchMode]);
+
+  completeSessionRef.current = handleSessionComplete;
+
+  useEffect(() => {
+    if (!isRunning) return undefined;
+    let lastTick = Date.now();
+    const interval = window.setInterval(() => {
+      const now = Date.now();
+      const elapsedSeconds = (now - lastTick) / 1000;
+      lastTick = now;
+      const nextRemaining = timeRemainingRef.current - elapsedSeconds;
+      timeRemainingRef.current = Math.max(0, nextRemaining);
+      setTimeRemaining(timeRemainingRef.current);
+      if (nextRemaining <= 0) {
+        window.clearInterval(interval);
+        setIsRunning(false);
+        completeSessionRef.current?.();
+      }
+    }, 250);
+    return () => window.clearInterval(interval);
+  }, [isRunning]);
+
+  const startTimer = useCallback(() => {
+    if (isRunning) return;
+    audio.getContext();
+    audio.playTick();
+    setIsRunning(true);
+  }, [audio, isRunning]);
+
+  const pauseTimer = useCallback(() => setIsRunning(false), []);
+
+  const toggleTimer = useCallback((currentlyRunning = isRunning) => {
+    if (currentlyRunning) pauseTimer();
+    else startTimer();
+  }, [isRunning, pauseTimer, startTimer]);
+
+  const resetTimer = useCallback(() => {
+    setIsRunning(false);
+    audio.playTick();
+    setTimeRemaining(totalDuration);
+    notify('Timer reset');
+  }, [audio, notify, totalDuration]);
+
+  const skipTimer = useCallback(() => {
+    const nextMode = mode === 'pomodoro'
+      ? (stats.sessionsCompleted + 1) % 4 === 0 ? 'longBreak' : 'shortBreak'
+      : 'pomodoro';
+    audio.playTick();
+    switchMode(nextMode);
+  }, [audio, mode, stats.sessionsCompleted, switchMode]);
+
+  const addTask = useCallback((title, category, priority) => {
+    const cleanedTitle = title.trim();
+    if (!cleanedTitle) return false;
+    setTasks((current) => [{
+      id: createTaskId(),
+      title: cleanedTitle,
+      category,
+      priority,
+      completed: false,
+      pomodoroCount: 0,
+      createdAt: Date.now(),
+    }, ...current]);
+    audio.playTick();
+    notify('Task added to list');
+    return true;
+  }, [audio, notify]);
+
+  const toggleTaskCompletion = useCallback((taskId) => {
+    const task = tasks.find((item) => item.id === taskId);
+    if (!task) return;
+    const willComplete = !task.completed;
+    setTasks((current) => current.map((item) => (
+      item.id === taskId ? { ...item, completed: willComplete } : item
+    )));
+    audio.playTick();
+
+    if (willComplete) {
+      notify(`Completed "${task.title}"`);
+      const remainingActive = tasks.filter((item) => item.id !== taskId && !item.completed).length;
+      if (remainingActive === 0 && tasks.length > 0) {
+        burst(90);
+        notify('All tasks completed today');
+      }
+    }
+  }, [audio, burst, notify, tasks]);
+
+  const deleteTask = useCallback((taskId) => {
+    const task = tasks.find((item) => item.id === taskId);
+    if (!task) return;
+    setTasks((current) => current.filter((item) => item.id !== taskId));
+    if (activeTaskId === taskId) setActiveTaskId(null);
+    notify(`Deleted "${task.title}"`);
+  }, [activeTaskId, notify, tasks]);
+
+  const setActiveFocusTask = useCallback((taskId) => {
+    if (activeTaskId === taskId) {
+      setActiveTaskId(null);
+      notify('Unlinked task from timer');
+      return;
+    }
+    const task = tasks.find((item) => item.id === taskId);
+    if (!task) return;
+    setActiveTaskId(taskId);
+    notify(`Now focusing on: "${task.title}"`);
+  }, [activeTaskId, notify, tasks]);
+
+  const clearCompletedTasks = useCallback(() => {
+    const completedCount = tasks.filter((task) => task.completed).length;
+    if (completedCount === 0) {
+      notify('No completed tasks to clear');
+      return;
+    }
+    if (tasks.some((task) => task.id === activeTaskId && task.completed)) {
+      setActiveTaskId(null);
+    }
+    setTasks((current) => current.filter((task) => !task.completed));
+    audio.playTick();
+    notify(`Cleared ${completedCount} completed task${completedCount > 1 ? 's' : ''}`);
+  }, [activeTaskId, audio, notify, tasks]);
+
+  const changeFilter = useCallback((nextFilter) => {
+    setFilter(nextFilter);
+    audio.playTick();
+  }, [audio]);
+
+  const changeMode = useCallback((nextMode) => {
+    if (nextMode === mode) return;
+    audio.playTick();
+    switchMode(nextMode);
+  }, [audio, mode, switchMode]);
+
+  const toggleTheme = useCallback(() => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(nextTheme);
+    audio.playTick();
+    notify(`Switched to ${nextTheme === 'dark' ? 'Cozy Dark' : 'Warm Soft Light'} mode`);
+  }, [audio, notify, theme]);
+
+  const changePersona = useCallback((nextPersona) => {
+    if (!PERSONAS.some(({ value }) => value === nextPersona)) return;
+    setPersona(nextPersona);
+    setTheme(nextPersona === 'powerpuff' || nextPersona === 'doraemon' ? 'light' : 'dark');
+    notify(`Focus persona changed to ${PERSONAS.find(({ value }) => value === nextPersona).label}`);
+  }, [notify]);
+
+  const toggleSound = useCallback(() => {
+    if (soundEnabled) audio.playTick();
+    setSoundEnabled((enabled) => !enabled);
+    notify(soundEnabled ? 'Sound effects muted' : 'Sound effects enabled');
+  }, [audio, notify, soundEnabled]);
+
+  const applySettings = useCallback((draft) => {
+    const nextSettings = {
+      ...settings,
+      pomodoro: clampSetting(draft.pomodoro, 1, 90, DEFAULT_SETTINGS.pomodoro),
+      shortBreak: clampSetting(draft.shortBreak, 1, 30, DEFAULT_SETTINGS.shortBreak),
+      longBreak: clampSetting(draft.longBreak, 1, 60, DEFAULT_SETTINGS.longBreak),
+      autoStartBreaks: Boolean(draft.autoStartBreaks),
+      autoStartPomodoros: Boolean(draft.autoStartPomodoros),
+      pianoTrack: normalizeTrack(draft.pianoTrack || settings.pianoTrack),
+      pianoVolume: Math.min(1, Math.max(0, Number(draft.pianoVolume ?? settings.pianoVolume))),
+    };
+    setSettings(nextSettings);
+    if (!isRunning) {
+      const duration = getDuration(mode, nextSettings);
+      setTotalDuration(duration);
+      setTimeRemaining(duration);
+    }
+    setSettingsOpen(false);
+    notify('Settings saved successfully');
+  }, [isRunning, mode, notify, settings]);
+
+  const setPianoTrack = useCallback((track) => {
+    setSettings((current) => ({ ...current, pianoTrack: track }));
+    localStorage.setItem(STORAGE_KEYS.pianoTrack, track);
+    notify('Piano track updated');
+  }, [notify]);
+
+  const setPianoVolume = useCallback((volume) => {
+    const nextVolume = Math.min(1, Math.max(0, Number(volume)));
+    setSettings((current) => ({ ...current, pianoVolume: nextVolume }));
+    localStorage.setItem(STORAGE_KEYS.pianoVolume, String(nextVolume));
+  }, []);
+
+  const openSettings = useCallback(() => setSettingsOpen(true), []);
+  const closeSettings = useCallback(() => setSettingsOpen(false), []);
+
+  const testChime = useCallback(() => {
+    audio.playBellChime();
+    notify('Testing Tibetan singing bowl chime');
+  }, [audio, notify]);
+
+  const taskInFocus = tasks.find((task) => task.id === activeTaskId) || null;
+
+  return {
+    activeTaskId,
+    addTask,
+    applySettings,
+    changeFilter,
+    changeMode,
+    changePersona,
+    clearCompletedTasks,
+    closeSettings,
+    deleteTask,
+    dismissToast: dismiss,
+    filter,
+    isRunning,
+    mode,
+    notify,
+    openSettings,
+    persona,
+    resetTimer,
+    setActiveFocusTask,
+    setPianoTrack,
+    setPianoVolume,
+    settings,
+    settingsOpen,
+    skipTimer,
+    soundEnabled,
+    stats,
+    taskInFocus,
+    tasks,
+    testChime,
+    theme,
+    timeRemaining,
+    toggleSound,
+    toggleTheme,
+    toggleTimer,
+    toasts,
+    totalDuration,
+    canvasRef,
+  };
+}
