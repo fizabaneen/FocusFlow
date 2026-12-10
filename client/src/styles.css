@@ -148,45 +148,45 @@ html[data-persona="batman"] {
   --modal-backdrop: rgba(5, 5, 5, 0.82);
 }
 
-html[data-persona="superman"] {
-  --bg-primary: #07111F;
-  --bg-surface: #07111F;
-  --bg-surface-elevated: #111827;
-  --bg-surface-hover: #1E293B;
-  --card-border: #334155;
-  --card-border-focus: #2563EB;
+html[data-persona="stark"] {
+  --bg-primary: #08090C;
+  --bg-surface: #08090C;
+  --bg-surface-elevated: #15171D;
+  --bg-surface-hover: #22252D;
+  --card-border: #373941;
+  --card-border-focus: #E11D48;
   --text-primary: #FFFFFF;
-  --text-secondary: #BFDBFE;
-  --text-muted: #94A3B8;
-  --accent-purple: #2563EB;
-  --accent-purple-light: rgba(37, 99, 235, 0.14);
-  --accent-green: #2563EB;
-  --accent-green-light: rgba(37, 99, 235, 0.14);
-  --accent-pink: #DC2626;
-  --accent-pink-light: rgba(220, 38, 38, 0.14);
-  --accent-orange: #DC2626;
-  --ring-track: #334155;
-  --glow-1: rgba(37, 99, 235, 0.14);
-  --glow-2: rgba(220, 38, 38, 0.08);
-  --glow-3: rgba(37, 99, 235, 0.08);
-  --badge-work-bg: #2563EB;
-  --badge-work-text: #FFFFFF;
-  --badge-study-bg: #111827;
-  --badge-study-text: #BFDBFE;
-  --badge-personal-bg: #1E293B;
-  --badge-personal-text: #FFFFFF;
-  --badge-creative-bg: #DC2626;
-  --badge-creative-text: #FFFFFF;
-  --input-bg: #07111F;
-  --modal-backdrop: rgba(7, 17, 31, 0.82);
+  --text-secondary: #D1D5DB;
+  --text-muted: #9CA3AF;
+  --accent-purple: #E11D48;
+  --accent-purple-light: rgba(225, 29, 72, 0.14);
+  --accent-green: #F59E0B;
+  --accent-green-light: rgba(245, 158, 11, 0.14);
+  --accent-pink: #F59E0B;
+  --accent-pink-light: rgba(245, 158, 11, 0.14);
+  --accent-orange: #F59E0B;
+  --ring-track: #2B2D34;
+  --glow-1: rgba(225, 29, 72, 0.14);
+  --glow-2: rgba(245, 158, 11, 0.10);
+  --glow-3: rgba(225, 29, 72, 0.08);
+  --badge-work-bg: #3F0B1B;
+  --badge-work-text: #FDA4AF;
+  --badge-study-bg: #30200C;
+  --badge-study-text: #FCD34D;
+  --badge-personal-bg: #211A12;
+  --badge-personal-text: #FDE68A;
+  --badge-creative-bg: #3F0B1B;
+  --badge-creative-text: #FDA4AF;
+  --input-bg: #08090C;
+  --modal-backdrop: rgba(8, 9, 12, 0.84);
 }
 
 html[data-persona="spiderman"] {
-  --bg-primary: #0A0A0A;
-  --bg-surface: #0A0A0A;
-  --bg-surface-elevated: #171717;
-  --bg-surface-hover: #262626;
-  --card-border: #404040;
+  --bg-primary: #0B1120;
+  --bg-surface: #0B1120;
+  --bg-surface-elevated: #111827;
+  --bg-surface-hover: #1F2937;
+  --card-border: #374151;
   --card-border-focus: #EF4444;
   --text-primary: #FFFFFF;
   --text-secondary: #D1D5DB;
@@ -212,6 +212,39 @@ html[data-persona="spiderman"] {
   --badge-creative-text: #FFFFFF;
   --input-bg: #0A0A0A;
   --modal-backdrop: rgba(10, 10, 10, 0.82);
+}
+
+html[data-persona="vibranium"] {
+  --bg-primary: #05030D;
+  --bg-surface: #080612;
+  --bg-surface-elevated: #171426;
+  --bg-surface-hover: #221D34;
+  --card-border: #39324E;
+  --card-border-focus: #8B5CF6;
+  --text-primary: #FFFFFF;
+  --text-secondary: #DDD6FE;
+  --text-muted: #A78BFA;
+  --accent-purple: #8B5CF6;
+  --accent-purple-light: rgba(139, 92, 246, 0.16);
+  --accent-green: #A78BFA;
+  --accent-green-light: rgba(167, 139, 250, 0.14);
+  --accent-pink: #C4B5FD;
+  --accent-pink-light: rgba(196, 181, 253, 0.14);
+  --accent-orange: #8B5CF6;
+  --ring-track: #2D2540;
+  --glow-1: rgba(139, 92, 246, 0.16);
+  --glow-2: rgba(167, 139, 250, 0.10);
+  --glow-3: rgba(196, 181, 253, 0.08);
+  --badge-work-bg: #2E1065;
+  --badge-work-text: #DDD6FE;
+  --badge-study-bg: #221D34;
+  --badge-study-text: #C4B5FD;
+  --badge-personal-bg: #171426;
+  --badge-personal-text: #DDD6FE;
+  --badge-creative-bg: #2E1065;
+  --badge-creative-text: #DDD6FE;
+  --input-bg: #080612;
+  --modal-backdrop: rgba(5, 3, 13, 0.86);
 }
 
 html[data-persona="powerpuff"] {
@@ -281,8 +314,9 @@ html[data-persona="doraemon"] {
 }
 
 html[data-theme="light"][data-persona="batman"],
-html[data-theme="light"][data-persona="superman"],
-html[data-theme="light"][data-persona="spiderman"] {
+html[data-theme="light"][data-persona="stark"],
+html[data-theme="light"][data-persona="spiderman"],
+html[data-theme="light"][data-persona="vibranium"] {
   --bg-primary: #FAFAFA;
   --bg-surface: #FAFAFA;
   --bg-surface-elevated: #FFFFFF;
@@ -307,15 +341,15 @@ html[data-theme="light"][data-persona="batman"] {
   --badge-creative-text: #854D0E;
 }
 
-html[data-theme="light"][data-persona="superman"] {
-  --badge-work-bg: #DBEAFE;
-  --badge-work-text: #1D4ED8;
-  --badge-study-bg: #FEE2E2;
-  --badge-study-text: #B91C1C;
-  --badge-personal-bg: #EFF6FF;
-  --badge-personal-text: #1E40AF;
-  --badge-creative-bg: #FEE2E2;
-  --badge-creative-text: #B91C1C;
+html[data-theme="light"][data-persona="stark"] {
+  --badge-work-bg: #FFE4E6;
+  --badge-work-text: #BE123C;
+  --badge-study-bg: #FEF3C7;
+  --badge-study-text: #92400E;
+  --badge-personal-bg: #FFF7ED;
+  --badge-personal-text: #9A3412;
+  --badge-creative-bg: #FFE4E6;
+  --badge-creative-text: #BE123C;
 }
 
 html[data-theme="light"][data-persona="spiderman"] {
@@ -327,6 +361,17 @@ html[data-theme="light"][data-persona="spiderman"] {
   --badge-personal-text: #334155;
   --badge-creative-bg: #DBEAFE;
   --badge-creative-text: #1E40AF;
+}
+
+html[data-theme="light"][data-persona="vibranium"] {
+  --badge-work-bg: #EDE9FE;
+  --badge-work-text: #6D28D9;
+  --badge-study-bg: #F5F3FF;
+  --badge-study-text: #7C3AED;
+  --badge-personal-bg: #EDE9FE;
+  --badge-personal-text: #5B21B6;
+  --badge-creative-bg: #F5F3FF;
+  --badge-creative-text: #6D28D9;
 }
 
 html[data-theme="dark"][data-persona="powerpuff"],
@@ -369,15 +414,20 @@ html[data-theme="dark"][data-persona="doraemon"] {
 .persona-selector {
   width: 100%;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 38px;
-  padding-bottom: 14px;
+  flex-direction: column;
+  gap: 9px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--card-border);
 }
 
-.persona-selector label {
+.persona-selector-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.persona-selector-title {
   color: var(--text-muted);
   font-size: 0.72rem;
   font-weight: 700;
@@ -385,23 +435,110 @@ html[data-theme="dark"][data-persona="doraemon"] {
   letter-spacing: 0.08em;
 }
 
-.persona-selector select {
-  min-width: 180px;
-  height: 34px;
-  padding: 0 34px 0 10px;
-  border: 1px solid var(--card-border);
-  border-radius: 0;
-  background: var(--bg-surface-elevated);
-  color: var(--text-primary);
-  font-family: var(--font-body);
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-  outline: none;
+.persona-selector-caption {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 0.68rem;
 }
 
-.persona-selector select:focus {
-  border-color: var(--accent-purple);
+.persona-selector-current {
+  padding: 5px 8px;
+  border: 1px solid var(--card-border);
+  color: var(--accent-purple);
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.persona-theme-list {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  overflow-x: auto;
+  padding: 3px 4px 12px;
+  scroll-snap-type: x mandatory;
+  scrollbar-color: var(--card-border-focus) transparent;
+  scrollbar-width: thin;
+}
+
+.persona-theme-list::-webkit-scrollbar {
+  height: 4px;
+}
+
+.persona-theme-list::-webkit-scrollbar-thumb {
+  background: var(--card-border-focus);
+}
+
+.persona-card {
+  position: relative;
+  display: flex;
+  flex: 0 0 132px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  min-height: 92px;
+  padding: 9px 10px;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  scroll-snap-align: start;
+  isolation: isolate;
+}
+
+.persona-card-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 18px;
+}
+
+.persona-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.persona-card-active {
+  color: var(--accent-purple);
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.persona-card-name {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.persona-card-description {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 0.58rem;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.persona-card-swatches {
+  display: flex;
+  gap: 4px;
+  margin-top: auto;
+}
+
+.persona-card-swatches span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
 }
 
 html:not([data-persona="classic"]) .ambient-glow {
@@ -561,10 +698,6 @@ body {
 .creator-social-links svg {
   width: 15px;
   height: 15px;
-  fill: currentColor;
-}
-
-.creator-social-links a:first-child svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.7;
@@ -2324,7 +2457,7 @@ input:checked + .slider:before {
 
 @media (max-width: 640px) {
   .persona-selector {
-    align-items: center;
+    align-items: stretch;
   }
 
   .timer-footer-stats {
@@ -2341,10 +2474,6 @@ input:checked + .slider:before {
     flex-direction: column;
     gap: 16px;
     padding: 18px;
-  }
-
-  .persona-selector select {
-    min-width: 160px;
   }
 
   .modal-card {

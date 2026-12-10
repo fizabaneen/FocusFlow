@@ -48,7 +48,7 @@ client/
   public/assets/audio/      Local piano tracks
   src/
     components/             Brand, timer, task, audio, layout, and background UI
-    config/                 App constants and local-storage adapters
+    config/                 Theme palettes, app constants, and local-storage adapters
     hooks/                  Timer, audio, keyboard, confetti, and toast behavior
     App.jsx
     main.jsx
@@ -64,6 +64,6 @@ server/
 - Three Pomodoro modes, configurable durations, an animated circular timer, and focus streak tracking
 - Task creation, categories, priorities, completion, filters, and timer-linked focus tasks
 - Local persistence for tasks, settings, themes, and daily focus statistics
-- Six focus personas, dark/light themes, keyboard shortcuts, completion chimes, and confetti
+- Seven animated Hero & HUD themes, dark/light modes, keyboard shortcuts, completion chimes, and confetti
 - Local piano ambience with selectable tracks and volume control
 - Creator and Team Lyntica attribution

@@ -5,10 +5,10 @@ import {
   getDateKey,
   getModeTitle,
   normalizeTrack,
-  PERSONAS,
   STORAGE_KEYS,
   TIMER_MODES,
 } from '../config/constants.js';
+import { applyThemeTokens, getTheme, resolvePersona } from '../config/themes.js';
 import {
   loadPersona,
   loadSettings,
@@ -82,7 +82,7 @@ export function useFocusFlow() {
     localStorage.setItem(STORAGE_KEYS.theme, theme);
     localStorage.setItem(STORAGE_KEYS.persona, persona);
     document.documentElement.dataset.theme = theme;
-    document.documentElement.dataset.persona = persona;
+    applyThemeTokens(persona);
   }, [theme, persona]);
 
   useEffect(() => {
@@ -272,10 +272,11 @@ export function useFocusFlow() {
   }, [audio, notify, theme]);
 
   const changePersona = useCallback((nextPersona) => {
-    if (!PERSONAS.some(({ value }) => value === nextPersona)) return;
-    setPersona(nextPersona);
-    setTheme(nextPersona === 'powerpuff' || nextPersona === 'doraemon' ? 'light' : 'dark');
-    notify(`Focus persona changed to ${PERSONAS.find(({ value }) => value === nextPersona).label}`);
+    const nextTheme = getTheme(nextPersona);
+    if (!nextTheme) return;
+    setPersona(resolvePersona(nextPersona));
+    setTheme(nextTheme.preferredTheme);
+    notify(`Focus persona changed to ${nextTheme.label}`);
   }, [notify]);
 
   const toggleSound = useCallback(() => {

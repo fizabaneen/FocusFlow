@@ -1,9 +1,9 @@
-import { PERSONAS } from '../../config/constants.js';
 import AmbientPlayer from '../audio/AmbientPlayer.jsx';
 import FocusSummary from './FocusSummary.jsx';
 import TimerControls from './TimerControls.jsx';
 import TimerModeTabs from './TimerModeTabs.jsx';
 import TimerRing from './TimerRing.jsx';
+import PersonaThemeSelector from './PersonaThemeSelector.jsx';
 
 export default function TimerPanel({
   activeTask,
@@ -26,19 +26,7 @@ export default function TimerPanel({
 
   return (
     <section className="panel timer-panel glass-card" aria-label="Pomodoro Timer Section">
-      <div className="persona-selector">
-        <label htmlFor="persona-theme-select">Focus Persona</label>
-        <select
-          id="persona-theme-select"
-          aria-label="Select focus persona theme"
-          value={persona}
-          onChange={(event) => onPersonaChange(event.target.value)}
-        >
-          {PERSONAS.map(({ value, label }) => (
-            <option value={value} key={value}>{label}</option>
-          ))}
-        </select>
-      </div>
+      <PersonaThemeSelector selectedTheme={persona} onChange={onPersonaChange} />
 
       <TimerModeTabs mode={mode} settings={settings} onChange={onModeChange} />
       <TimerRing

@@ -24,15 +24,6 @@ export const AUDIO_TRACKS = [
   { value: '/assets/audio/steadfast.mp3', label: 'Brock Hewitt — Steadfast' },
 ];
 
-export const PERSONAS = [
-  { value: 'classic', label: 'Classic Noir' },
-  { value: 'batman', label: 'Batman' },
-  { value: 'superman', label: 'Superman' },
-  { value: 'spiderman', label: 'Spider-Man' },
-  { value: 'powerpuff', label: 'Powerpuff' },
-  { value: 'doraemon', label: 'Doraemon' },
-];
-
 export const TASK_CATEGORIES = ['Work', 'Study', 'Personal', 'Creative'];
 export const TASK_PRIORITIES = ['high', 'medium', 'low'];
 export const TIMER_MODES = ['pomodoro', 'shortBreak', 'longBreak'];

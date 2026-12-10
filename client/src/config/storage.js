@@ -3,9 +3,9 @@ import {
   DEFAULT_SETTINGS,
   getDateKey,
   normalizeTrack,
-  PERSONAS,
   STORAGE_KEYS,
 } from './constants.js';
+import { resolvePersona } from './themes.js';
 
 function readJson(key, fallback) {
   try {
@@ -55,7 +55,7 @@ export function loadTheme() {
 
 export function loadPersona() {
   const saved = localStorage.getItem(STORAGE_KEYS.persona);
-  return PERSONAS.some(({ value }) => value === saved) ? saved : 'classic';
+  return resolvePersona(saved);
 }
 
 export function loadSoundEnabled() {
