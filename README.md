@@ -115,6 +115,6 @@ Set `PEXELS_API_KEY` in Vercel project environment variables if you want live Pe
 - [Fiza Baneen Khan](https://www.fizabaneen.com) - [GitHub](https://github.com/fizabaneen), [LinkedIn](https://linkedin.com/in/fizabaneen), [X](https://x.com)
 - [Team Lyntica](https://www.lyntica.com)
 
-## License
+ License
 
 FocusFlow is available under the [MIT License](./LICENSE).
