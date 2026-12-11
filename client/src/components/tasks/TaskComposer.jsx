@@ -22,6 +22,7 @@ export default function TaskComposer({ inputRef, onAddTask }) {
           <PenLine size={17} />
         </span>
         <input
+          id="task-input"
           ref={inputRef}
           type="text"
           placeholder="Add a new focus task... (Press Enter)"
