@@ -1709,7 +1709,7 @@ html[data-theme="light"] .moon-icon {
   opacity: 0.8;
 }
 
-#task-input {
+.task-input-box input[type="text"] {
   flex: 1;
   background: transparent;
   border: none;
@@ -1719,7 +1719,7 @@ html[data-theme="light"] .moon-icon {
   color: var(--text-primary);
 }
 
-#task-input::placeholder {
+.task-input-box input[type="text"]::placeholder {
   color: var(--text-muted);
 }
 
