@@ -23,6 +23,30 @@ export default function CreatorFooter() {
           </a>
         </nav>
       </div>
+      <div className="creator-attribution">
+        <p>
+          <strong className="creator-name">Murtaza Ali Khan</strong>
+          <span> — Co-founder, </span>
+          <a href="https://lyntica.com" target="_blank" rel="noopener noreferrer">Lyntica</a>
+        </p>
+        <nav className="creator-social-links" aria-label="Murtaza Ali Khan social profiles">
+          <a href="https://github.com/murtazakhanpro" target="_blank" rel="noopener noreferrer">
+            <Github aria-hidden="true" />
+            <span>GitHub</span>
+          </a>
+          <a href="https://www.linkedin.com/in/murtazakhanworld/" target="_blank" rel="noopener noreferrer">
+            <Linkedin aria-hidden="true" />
+            <span>LinkedIn</span>
+          </a>
+          <a href="https://x.com/murtazakhanpro" target="_blank" rel="noopener noreferrer">
+            <Twitter aria-hidden="true" />
+            <span>X</span>
+          </a>
+          <a href="https://www.kaggle.com/murtazakhanpro" target="_blank" rel="noopener noreferrer">
+            <span>Kaggle</span>
+          </a>
+        </nav>
+      </div>
       <a
         className="team-lyntica-badge"
         href="https://lyntica.com"
