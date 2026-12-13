@@ -110,10 +110,10 @@ Import the repository into Vercel and use the repository root as the project roo
 
 Set `PEXELS_API_KEY` in Vercel project environment variables if you want live Pexels wallpapers; it is optional. Do not set `VITE_API_BASE_URL` for the combined deployment: production requests use the same-origin relative `/api/wallpapers` path. For local development, the client `.env.example` points to `http://localhost:5000`.
 
-## Creator and agency
+## Creators
 
-- [Fiza Baneen Khan](https://www.fizabaneen.com) - [GitHub](https://github.com/fizabaneen), [LinkedIn](https://linkedin.com/in/fizabaneen), [X](https://x.com)
-- [Team Lyntica](https://www.lyntica.com)
+- [Murtaza Ali Khan](https://github.com/murtazakhanpro) - Lead Software Engineer & AI/ML Engineer
+- [Fiza Baneen Khan](https://www.fizabaneen.com) - Software Developer
 
  License
 
