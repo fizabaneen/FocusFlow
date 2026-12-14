@@ -21,6 +21,8 @@ export default function TasksPanel({
   onComplete,
   onDelete,
   onFocus,
+  onMove,
+  onMoveTo,
 }) {
   const completed = tasks.filter((task) => task.completed).length;
   const active = tasks.length - completed;
@@ -83,6 +85,8 @@ export default function TasksPanel({
         onComplete={onComplete}
         onDelete={onDelete}
         onFocus={onFocus}
+        onMoveTo={onMoveTo}
+        onMove={onMove}
       />
 
       <div className="tasks-footer-info">

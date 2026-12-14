@@ -1950,6 +1950,19 @@ html[data-theme="light"] .moon-icon {
   border-color: var(--card-border-focus);
 }
 
+.task-item[draggable='true'] {
+  cursor: grab;
+}
+
+.task-item[draggable='true']:active {
+  cursor: grabbing;
+}
+
+.task-item.drag-over {
+  border-color: var(--accent-purple);
+  box-shadow: 0 0 0 1px var(--accent-purple);
+}
+
 .task-item.is-focus-active {
   border-color: var(--accent-purple);
   box-shadow: 0 0 0 1px var(--accent-purple), var(--shadow-glow-purple);
@@ -2088,6 +2101,16 @@ html[data-theme="light"] .moon-icon {
 .btn-task-action:hover {
   background: var(--bg-surface);
   color: var(--text-primary);
+}
+
+.btn-task-action:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.btn-task-action:disabled:hover {
+  background: transparent;
+  color: var(--text-muted);
 }
 
 .btn-focus-task:hover {
