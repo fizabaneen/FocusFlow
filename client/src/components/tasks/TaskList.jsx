@@ -8,19 +8,25 @@ export default function TaskList({
   onComplete,
   onDelete,
   onFocus,
+  onMove,
+  onMoveTo,
 }) {
   return (
     <div className="task-list-wrapper">
       <ul className="task-list" aria-label="Task items">
         <AnimatePresence initial={false}>
-          {tasks.map((task) => (
+          {tasks.map((task, index) => (
             <TaskItem
               active={task.id === activeTaskId}
               key={task.id}
               task={task}
+              isFirst={index === 0}
+              isLast={index === tasks.length - 1}
               onComplete={onComplete}
               onDelete={onDelete}
               onFocus={onFocus}
+              onMove={onMove}
+              onMoveTo={onMoveTo}
             />
           ))}
         </AnimatePresence>

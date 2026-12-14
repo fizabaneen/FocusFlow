@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Check, Crosshair, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Crosshair, Trash2 } from 'lucide-react';
 
 export default function TaskItem({
   task,
@@ -7,9 +7,32 @@ export default function TaskItem({
   onComplete,
   onDelete,
   onFocus,
+  onMove,
+  onMoveTo,
+  isFirst,
+  isLast,
 }) {
   return (
     <motion.li
+      draggable
+      onDragStart={(event) => {
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', task.id);
+      }}
+      onDragOver={(event) => {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'move';
+        event.currentTarget.classList.add('drag-over');
+      }}
+      onDragLeave={(event) => {
+        event.currentTarget.classList.remove('drag-over');
+      }}
+      onDrop={(event) => {
+        event.preventDefault();
+        event.currentTarget.classList.remove('drag-over');
+        const draggedTaskId = event.dataTransfer.getData('text/plain');
+        if (draggedTaskId) onMoveTo(draggedTaskId, task.id);
+      }}
       className={`task-item ${task.completed ? 'completed' : ''} ${active ? 'is-focus-active' : ''}`}
       data-id={task.id}
       layout
@@ -49,6 +72,26 @@ export default function TaskItem({
       </div>
 
       <div className="task-actions-group">
+        <button
+          className="btn-task-action"
+          type="button"
+          title="Move task up"
+          aria-label="Move task up"
+          disabled={isFirst}
+          onClick={() => onMove(task.id, -1)}
+        >
+          <ChevronUp size={15} />
+        </button>
+        <button
+          className="btn-task-action"
+          type="button"
+          title="Move task down"
+          aria-label="Move task down"
+          disabled={isLast}
+          onClick={() => onMove(task.id, 1)}
+        >
+          <ChevronDown size={15} />
+        </button>
         <button
           className={`btn-task-action btn-focus-task ${active ? 'active' : ''}`}
           type="button"

@@ -242,6 +242,30 @@ export function useFocusFlow() {
     notify(`Now focusing on: "${task.title}"`);
   }, [activeTaskId, notify, tasks]);
 
+  const moveTask = useCallback((taskId, direction) => {
+    setTasks((current) => {
+      const index = current.findIndex((task) => task.id === taskId);
+      const nextIndex = index + direction;
+      if (index === -1 || nextIndex < 0 || nextIndex >= current.length) return current;
+      const reordered = [...current];
+      [reordered[index], reordered[nextIndex]] = [reordered[nextIndex], reordered[index]];
+      return reordered;
+    });
+  }, []);
+
+  const moveTaskTo = useCallback((taskId, targetTaskId) => {
+    if (taskId === targetTaskId) return;
+    setTasks((current) => {
+      const fromIndex = current.findIndex((task) => task.id === taskId);
+      const targetIndex = current.findIndex((task) => task.id === targetTaskId);
+      if (fromIndex === -1 || targetIndex === -1) return current;
+      const reordered = [...current];
+      const [movedTask] = reordered.splice(fromIndex, 1);
+      reordered.splice(targetIndex, 0, movedTask);
+      return reordered;
+    });
+  }, []);
+
   const clearCompletedTasks = useCallback(() => {
     const completedCount = tasks.filter((task) => task.completed).length;
     if (completedCount === 0) {
@@ -346,6 +370,8 @@ export function useFocusFlow() {
     focusCompletionPulse,
     isRunning,
     mode,
+    moveTask,
+    moveTaskTo,
     notify,
     openSettings,
     persona,

@@ -108,6 +108,8 @@ export default function App() {
           onComplete={flow.toggleTaskCompletion}
           onDelete={flow.deleteTask}
           onFocus={flow.setActiveFocusTask}
+          onMove={flow.moveTask}
+          onMoveTo={flow.moveTaskTo}
         />
       </AppLayout>
 
