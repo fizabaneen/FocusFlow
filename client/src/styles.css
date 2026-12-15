@@ -13,11 +13,8 @@
   --font-heading: 'Plus Jakarta Sans', sans-serif;
   --font-body: 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
-<<<<<<< HEAD
   --focus-accent: #A7B0FF;
   --focus-accent-ink: #111421;
-=======
->>>>>>> origin/main
 
   /* Transitions */
   --trans-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1318,10 +1315,7 @@ html[data-theme="light"] .moon-icon {
 }
 
 .time-display {
-<<<<<<< HEAD
   font-family: var(--font-mono);
-=======
->>>>>>> origin/main
   font-size: 4.5rem;
   font-weight: 700;
   line-height: 1;
@@ -2724,7 +2718,6 @@ input:checked + .slider:before {
   }
 }
 
-<<<<<<< HEAD
 /* Tasks slide-over drawer */
 .dashboard-grid {
   grid-template-columns: minmax(0, 720px);
@@ -2922,47 +2915,27 @@ kbd {
 
 .app-header {
   flex: 0 0 auto;
+  z-index: 10;
+  flex-wrap: nowrap;
   padding: 6px 0;
   border: 0;
   background: transparent;
   box-shadow: none;
-=======
-/* Timer-first dashboard */
-.app-wrapper {
-  width: 100%;
-  max-width: none;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: clamp(16px, 2.4vh, 30px) clamp(20px, 5vw, 72px);
-  gap: 0;
-}
-
-.app-header {
-  z-index: 10;
-  flex-wrap: nowrap;
-  padding: 8px 0;
-  border: 0;
-  background: transparent;
->>>>>>> origin/main
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 
-<<<<<<< HEAD
 .brand-area {
   gap: 10px;
 }
 
-.brand-icon {
-=======
 .app-header .brand-icon {
->>>>>>> origin/main
   width: 36px;
   height: 36px;
   border-radius: 50%;
   background: transparent;
-<<<<<<< HEAD
   color: var(--text-primary);
+  box-shadow: none;
 }
 
 .brand-icon:hover {
@@ -2980,40 +2953,20 @@ kbd {
 .header-streak,
 .header-brand-badge,
 .creator-footer {
-=======
-  color: var(--accent-purple);
-  box-shadow: none;
-}
-
-.app-header .brand-title {
-  color: var(--text-primary);
-  font-size: 1.1rem;
-}
-
-.brand-tagline {
->>>>>>> origin/main
   display: none;
 }
 
 .header-actions {
   width: auto;
   flex-wrap: nowrap;
-<<<<<<< HEAD
   gap: 6px;
-=======
-  gap: 8px;
->>>>>>> origin/main
 }
 
 .header-btn.icon-only {
   width: 40px;
   height: 40px;
-<<<<<<< HEAD
   padding: 0;
   border: 0;
-=======
-  border: 1px solid transparent;
->>>>>>> origin/main
   border-radius: 50%;
   background: transparent;
   color: var(--text-muted);
@@ -3021,7 +2974,6 @@ kbd {
 
 .header-btn.icon-only:hover,
 .header-btn.icon-only:focus-visible {
-<<<<<<< HEAD
   border: 0;
   background: color-mix(in srgb, var(--text-primary) 7%, transparent);
   color: var(--text-primary);
@@ -3145,55 +3097,6 @@ kbd {
   align-content: center;
   justify-content: center;
   align-items: center;
-=======
-  border-color: var(--card-border);
-  background: var(--bg-surface-elevated);
-  color: var(--text-primary);
-}
-
-.header-stats-control {
-  position: relative;
-}
-
-.header-stats-popover {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  z-index: 20;
-  width: min(240px, calc(100vw - 40px));
-  padding: 16px;
-  border: 1px solid var(--card-border);
-  background: color-mix(in srgb, var(--bg-surface-elevated) 94%, transparent);
-  color: var(--text-primary);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
-}
-
-.header-stats-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  color: var(--text-muted);
-  font-size: 0.82rem;
-}
-
-.header-stats-item + .header-stats-item {
-  margin-top: 12px;
-}
-
-.header-stats-item strong {
-  color: var(--text-primary);
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.dashboard-grid {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
->>>>>>> origin/main
   gap: 0;
   min-height: 0;
   padding: 0;
@@ -3202,14 +3105,9 @@ kbd {
 .timer-panel {
   width: 100%;
   min-height: 0;
-<<<<<<< HEAD
-  justify-content: center;
-  gap: clamp(24px, 4.5vh, 48px);
-=======
   flex: 1;
   justify-content: center;
-  gap: clamp(24px, 4vh, 42px);
->>>>>>> origin/main
+  gap: clamp(24px, 4.5vh, 48px);
   padding: 0;
   overflow: visible;
   border: 0;
@@ -3219,7 +3117,6 @@ kbd {
   -webkit-backdrop-filter: none;
 }
 
-<<<<<<< HEAD
 .timer-mode-tabs {
   width: auto;
   max-width: none;
@@ -3229,23 +3126,6 @@ kbd {
   border: 1px solid color-mix(in srgb, var(--text-primary) 8%, transparent);
   border-radius: 999px;
   background: color-mix(in srgb, var(--text-primary) 3%, transparent);
-=======
-.persona-selector,
-.timer-footer-stats,
-.tasks-panel,
-.creator-footer {
-  display: none;
-}
-
-.timer-mode-tabs {
-  width: auto;
-  max-width: none;
-  gap: 8px;
-  padding: 0;
-  overflow: visible;
-  border: 0;
-  background: transparent;
->>>>>>> origin/main
 }
 
 .mode-tab,
@@ -3253,7 +3133,6 @@ kbd {
   flex: 0 0 auto;
   gap: 8px;
   padding: 10px 18px;
-<<<<<<< HEAD
   border-radius: 999px;
   color: var(--text-muted);
   font-size: 0.84rem;
@@ -3268,18 +3147,6 @@ kbd {
   background: var(--focus-accent);
   color: var(--focus-accent-ink);
   box-shadow: none;
-=======
-  border-radius: var(--radius-full);
-  color: var(--text-muted);
-  font-size: 0.88rem;
-  font-weight: 500;
-}
-
-.mode-tab.active {
-  background: var(--bg-surface-elevated);
-  color: var(--text-primary);
-  box-shadow: inset 0 0 0 1px var(--card-border);
->>>>>>> origin/main
 }
 
 .mode-tab .tab-dot,
@@ -3314,7 +3181,6 @@ kbd {
 
 .time-display {
   margin: 0 0 20px;
-<<<<<<< HEAD
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: clamp(5rem, 16vw, 10.5rem);
@@ -3332,33 +3198,12 @@ kbd {
 .active-focus-task-pill,
 .active-focus-task-pill.has-task {
   max-width: min(82vw, 560px);
-=======
-  font-size: clamp(5rem, 18vw, 10rem);
-  font-weight: 700;
-  letter-spacing: -0.07em;
-  text-shadow: none;
-}
-
-.active-focus-task-pill {
-  max-width: min(80vw, 560px);
->>>>>>> origin/main
   padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
-<<<<<<< HEAD
   color: color-mix(in srgb, var(--text-primary) 54%, transparent);
   font-size: 0.9rem;
-=======
-  color: var(--text-muted);
-  font-size: 0.92rem;
-}
-
-.active-focus-task-pill.has-task {
-  border: 0;
-  background: transparent;
-  color: var(--text-secondary);
->>>>>>> origin/main
 }
 
 .focus-pin-icon {
@@ -3367,7 +3212,6 @@ kbd {
 
 .timer-controls {
   width: auto;
-<<<<<<< HEAD
   gap: 14px;
 }
 
@@ -3594,44 +3438,10 @@ kbd {
   .dashboard-grid {
     grid-template-columns: minmax(0, 720px);
   }
-=======
-  gap: 12px;
-}
-
-.control-btn.primary,
-.control-btn.secondary {
-  height: 52px;
-  border-radius: var(--radius-full);
-}
-
-.control-btn.primary {
-  padding: 0 34px;
-  background: var(--accent-purple);
-  box-shadow: 0 8px 26px var(--accent-purple-light);
-}
-
-.control-btn.primary:hover {
-  background: var(--accent-purple);
-  filter: brightness(1.08);
-  transform: translateY(-1px);
-}
-
-.control-btn.secondary {
-  height: 46px;
-  padding: 0 16px;
-  border: 1px solid var(--card-border);
-  background: transparent;
-  color: var(--text-muted);
-}
-
-.timer-controls > .control-btn:last-child {
-  display: none;
->>>>>>> origin/main
 }
 
 @media (max-width: 640px) {
   .app-wrapper {
-<<<<<<< HEAD
     padding: 14px 18px;
   }
 
@@ -3641,20 +3451,12 @@ kbd {
 
   .header-actions {
     gap: 2px;
-=======
-    padding: 16px 18px;
-  }
-
-  .app-header {
-    gap: 12px;
->>>>>>> origin/main
   }
 
   .dashboard-grid {
     width: 100%;
   }
 
-<<<<<<< HEAD
   .timer-panel {
     gap: clamp(22px, 4vh, 34px);
   }
@@ -3702,29 +3504,5 @@ kbd {
 
   .time-display {
     font-size: clamp(4.5rem, 14vw, 8rem);
-=======
-  .mode-tab,
-  .timer-mode-tabs .mode-tab {
-    padding: 9px 12px;
-    font-size: 0.78rem;
-  }
-
-  .time-display {
-    font-size: clamp(4.5rem, 19vw, 7rem);
-  }
-
-  .control-btn.primary {
-    padding: 0 26px;
-  }
-}
-
-@media (max-height: 600px) {
-  .timer-panel {
-    gap: 18px;
-  }
-
-  .time-display {
-    font-size: clamp(4rem, 15vw, 8rem);
->>>>>>> origin/main
   }
 }
