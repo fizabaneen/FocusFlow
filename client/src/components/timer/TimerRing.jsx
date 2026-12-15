@@ -55,7 +55,7 @@ export default function TimerRing({
                 <circle cx="12" cy="12" r="1" />
               </svg>
             </span>
-            <span className="active-task-name">{activeTask?.title || 'Select a task to focus on'}</span>
+            <span className="active-task-name">{activeTask?.title || 'One thing at a time.'}</span>
           </div>
         </div>
       </div>

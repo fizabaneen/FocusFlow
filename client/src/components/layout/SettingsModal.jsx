@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bell, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { AUDIO_TRACKS, DEFAULT_SETTINGS } from '../../config/constants.js';
+import { DEFAULT_SETTINGS } from '../../config/constants.js';
 
 function getDraft(settings) {
   return {
@@ -18,11 +18,11 @@ function getDraft(settings) {
 export default function SettingsModal({
   isOpen,
   settings,
+  soundEnabled,
   onApply,
   onClose,
+  onSoundToggle,
   onTestChime,
-  onTrackChange,
-  onVolumeChange,
 }) {
   const [draft, setDraft] = useState(() => getDraft(settings));
 
@@ -33,7 +33,11 @@ export default function SettingsModal({
   const update = (key, value) => setDraft((current) => ({ ...current, [key]: value }));
 
   const restoreDefaults = () => {
-    setDraft(getDraft(DEFAULT_SETTINGS));
+    setDraft((current) => ({
+      ...getDraft(DEFAULT_SETTINGS),
+      pianoTrack: current.pianoTrack,
+      pianoVolume: current.pianoVolume,
+    }));
   };
 
   return (
@@ -153,6 +157,21 @@ export default function SettingsModal({
 
               <div className="setting-row">
                 <div className="setting-label">
+                  <span className="label-primary">Completion Chime</span>
+                  <span className="label-desc">Play a sound when a session ends</span>
+                </div>
+                <label className="switch" aria-label="Completion chime">
+                  <input
+                    type="checkbox"
+                    checked={soundEnabled}
+                    onChange={onSoundToggle}
+                  />
+                  <span className="slider round" />
+                </label>
+              </div>
+
+              <div className="setting-row">
+                <div className="setting-label">
                   <span className="label-primary">Gentle Tibetan Bell</span>
                   <span className="label-desc">Chime on timer completion</span>
                 </div>
@@ -160,50 +179,6 @@ export default function SettingsModal({
                   <Bell size={15} />
                   <span>Test Chime</span>
                 </button>
-              </div>
-
-              <div className="setting-row">
-                <label htmlFor="piano-track-select" className="setting-label">
-                  <span className="label-primary">Solo Piano Track</span>
-                  <span className="label-desc">Select piano background piece</span>
-                </label>
-                <select
-                  id="piano-track-select"
-                  className="priority-select"
-                  value={draft.pianoTrack}
-                  onChange={(event) => {
-                    update('pianoTrack', event.target.value);
-                    onTrackChange(event.target.value);
-                  }}
-                >
-                  {AUDIO_TRACKS.map(({ value, label }) => (
-                    <option value={value} key={value}>{label}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="setting-row">
-                <label htmlFor="piano-volume-slider" className="setting-label">
-                  <span className="label-primary">Piano Music Volume</span>
-                  <span className="label-desc">
-                    Background music level ({Math.round(Number(draft.pianoVolume) * 100)}%)
-                  </span>
-                </label>
-                <div className="volume-slider-wrapper">
-                  <input
-                    id="piano-volume-slider"
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.05"
-                    value={draft.pianoVolume}
-                    className="range-slider"
-                    onChange={(event) => {
-                      update('pianoVolume', Number(event.target.value));
-                      onVolumeChange(event.target.value);
-                    }}
-                  />
-                </div>
               </div>
             </div>
 

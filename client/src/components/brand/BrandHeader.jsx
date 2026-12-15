@@ -1,102 +1,103 @@
-import { useEffect, useState } from 'react';
-import { Moon, Settings, Sun, Volume2, VolumeX } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { BarChart3, Settings } from 'lucide-react';
 import BackdropControl from '../background/BackdropControl.jsx';
 import FocusFlowLogo from './FocusFlowLogo.jsx';
-import HeaderBadge from './HeaderBadge.jsx';
-
-function getGreeting(date = new Date()) {
-  const hour = date.getHours();
-  if (hour >= 5 && hour < 12) return 'Good morning, peaceful focus';
-  if (hour >= 12 && hour < 17) return 'Good afternoon, enter flow state';
-  if (hour >= 17 && hour < 22) return 'Good evening, cozy wrap-up';
-  return 'Late night quiet focus';
-}
 
 export default function BrandHeader({
   backdropMode,
   blurLevel,
-  soundEnabled,
+  persona,
   stats,
   theme,
   onBackdropModeChange,
   onBlurLevelChange,
+  onPersonaChange,
   onOpenSettings,
   onThemeToggle,
-  onSoundToggle,
 }) {
-  const [now, setNow] = useState(() => new Date());
+  const [statsOpen, setStatsOpen] = useState(false);
+  const statsControlRef = useRef(null);
+  const cycleProgress = stats.sessionsCompleted % 4;
 
   useEffect(() => {
-    const interval = window.setInterval(() => setNow(new Date()), 600000);
-    return () => window.clearInterval(interval);
-  }, []);
+    if (!statsOpen) return undefined;
 
-  const streakCount = stats.sessionsCompleted % 4;
+    const closeOnOutsideClick = (event) => {
+      if (!statsControlRef.current?.contains(event.target)) setStatsOpen(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setStatsOpen(false);
+    };
+
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [statsOpen]);
 
   return (
     <header className="app-header glass-card">
       <FocusFlowLogo />
 
-      <div className="date-greeting-panel">
-        <span className="live-date">
-          {now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
-        </span>
-        <span className="cozy-greeting">{getGreeting(now)}</span>
-      </div>
-
-      <div className="header-streak" aria-label="Daily focus streak">
-        <span className="header-streak-label">Daily streak</span>
-        <span className="streak-ratio">{streakCount} / 4</span>
-        <div className="pomo-dots" aria-hidden="true">
-          {Array.from({ length: 4 }, (_, index) => (
-            <span className={`pomo-dot ${index < streakCount ? 'completed' : ''}`} key={index} />
-          ))}
+      <nav className="header-actions" aria-label="FocusFlow tools">
+        <div className="header-popover-control" ref={statsControlRef}>
+          <button
+            className="header-btn icon-only"
+            type="button"
+            title="Stats and streaks"
+            aria-label="Stats and streaks"
+            aria-expanded={statsOpen}
+            aria-controls={statsOpen ? 'focus-stats-popover' : undefined}
+            onClick={() => setStatsOpen((isOpen) => !isOpen)}
+          >
+            <BarChart3 size={18} aria-hidden="true" />
+          </button>
+          {statsOpen && (
+            <div className="focus-stats-popover" id="focus-stats-popover" role="region" aria-label="Focus statistics">
+              <p className="focus-stats-title">Your focus</p>
+              <div className="focus-stats-row">
+                <span>Focus minutes</span>
+                <strong>{stats.totalFocusMinutes}</strong>
+              </div>
+              <div className="focus-stats-row">
+                <span>Sessions completed</span>
+                <strong>{stats.sessionsCompleted}</strong>
+              </div>
+              <div className="focus-stats-row">
+                <span>Sessions this cycle</span>
+                <strong>{cycleProgress} / 4</strong>
+              </div>
+              <div className="focus-stats-dots" aria-hidden="true">
+                {Array.from({ length: 4 }, (_, index) => (
+                  <span className={index < cycleProgress ? 'completed' : ''} key={index} />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
-      </div>
 
-      <div className="header-actions">
         <BackdropControl
           mode={backdropMode}
           blurLevel={blurLevel}
+          persona={persona}
           onModeChange={onBackdropModeChange}
           onBlurLevelChange={onBlurLevelChange}
+          onPersonaChange={onPersonaChange}
+          onThemeToggle={onThemeToggle}
         />
+
         <button
           className="header-btn icon-only"
           type="button"
-          title={soundEnabled ? 'Mute Sound Chimes' : 'Enable Sound Chimes'}
-          aria-label="Toggle Sound Chimes"
-          aria-pressed={soundEnabled}
-          onClick={onSoundToggle}
-        >
-          {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
-        </button>
-        <button
-          className="header-btn icon-only"
-          type="button"
-          title="Timer Settings"
-          aria-label="Timer Settings"
+          title="Timer settings"
+          aria-label="Timer settings"
           onClick={onOpenSettings}
         >
-          <Settings size={18} />
+          <Settings size={18} aria-hidden="true" />
         </button>
-        <HeaderBadge />
-        <button
-          className="header-btn theme-toggle"
-          type="button"
-          title="Switch Theme (Dark / Light)"
-          aria-label="Toggle Theme"
-          aria-pressed={theme === 'light'}
-          onClick={onThemeToggle}
-        >
-          <span className="toggle-track">
-            <span className="toggle-thumb">
-              <Sun className="sun-icon" size={14} strokeWidth={2.5} />
-              <Moon className="moon-icon" size={14} strokeWidth={2.5} />
-            </span>
-          </span>
-        </button>
-      </div>
+      </nav>
     </header>
   );
 }
