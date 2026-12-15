@@ -2,21 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   DEFAULT_SETTINGS,
   formatTime,
-  getDateKey,
   getModeTitle,
   normalizeTrack,
-  STORAGE_KEYS,
   TIMER_MODES,
 } from '../config/constants.js';
-import { applyThemeTokens, getTheme, resolvePersona } from '../config/themes.js';
-import {
-  loadPersona,
-  loadSettings,
-  loadSoundEnabled,
-  loadStats,
-  loadTasks,
-  loadTheme,
-} from '../config/storage.js';
+import { applyThemeTokens, applyVisualTheme, getTheme, resolvePersona } from '../config/themes.js';
+import { useFocusStore } from '../store/useFocusStore.js';
 import { useAudioEngine } from './useAudioEngine.js';
 import { useConfetti } from './useConfetti.js';
 import { useToasts } from './useToasts.js';
@@ -41,18 +32,27 @@ function createTaskId() {
 }
 
 export function useFocusFlow() {
-  const [settings, setSettings] = useState(loadSettings);
-  const [tasks, setTasks] = useState(loadTasks);
-  const [stats, setStats] = useState(loadStats);
-  const [theme, setTheme] = useState(loadTheme);
-  const [persona, setPersona] = useState(loadPersona);
-  const [soundEnabled, setSoundEnabled] = useState(loadSoundEnabled);
+  const settings = useFocusStore((state) => state.settings);
+  const setSettings = useFocusStore((state) => state.setSettings);
+  const tasks = useFocusStore((state) => state.tasks);
+  const setTasks = useFocusStore((state) => state.setTasks);
+  const stats = useFocusStore((state) => state.stats);
+  const setTheme = useFocusStore((state) => state.setTheme);
+  const theme = useFocusStore((state) => state.theme);
+  const setPersona = useFocusStore((state) => state.setPersona);
+  const persona = useFocusStore((state) => state.persona);
+  const setSoundEnabled = useFocusStore((state) => state.setSoundEnabled);
+  const soundEnabled = useFocusStore((state) => state.soundEnabled);
+  const activeTaskId = useFocusStore((state) => state.activeTaskId);
+  const setActiveTaskId = useFocusStore((state) => state.setActiveTaskId);
+  const visualTheme = useFocusStore((state) => state.visualTheme);
+  const recordPomodoro = useFocusStore((state) => state.recordPomodoro);
+  const refreshDailyStats = useFocusStore((state) => state.refreshDailyStats);
   const [mode, setMode] = useState('pomodoro');
   const [totalDuration, setTotalDuration] = useState(() => getDuration('pomodoro', settings));
   const [timeRemaining, setTimeRemaining] = useState(() => getDuration('pomodoro', settings));
   const [isRunning, setIsRunning] = useState(false);
   const [focusCompletionPulse, setFocusCompletionPulse] = useState(0);
-  const [activeTaskId, setActiveTaskId] = useState(null);
   const [filter, setFilter] = useState('all');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { toasts, notify, dismiss } = useToasts();
@@ -66,29 +66,11 @@ export function useFocusFlow() {
   }, [timeRemaining]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(tasks));
-  }, [tasks]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
-    localStorage.setItem(STORAGE_KEYS.pianoTrack, settings.pianoTrack);
-    localStorage.setItem(STORAGE_KEYS.pianoVolume, String(settings.pianoVolume));
-  }, [settings]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.stats, JSON.stringify(stats));
-  }, [stats]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.theme, theme);
-    localStorage.setItem(STORAGE_KEYS.persona, persona);
     document.documentElement.dataset.theme = theme;
     applyThemeTokens(persona);
-  }, [theme, persona]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.soundEnabled, String(soundEnabled));
-  }, [soundEnabled]);
+    applyVisualTheme(visualTheme);
+    refreshDailyStats();
+  }, [persona, refreshDailyStats, theme, visualTheme]);
 
   useEffect(() => {
     document.title = `(${formatTime(timeRemaining)}) ${getModeTitle(mode)} — FocusFlow`;
@@ -110,30 +92,17 @@ export function useFocusFlow() {
 
     if (mode === 'pomodoro') {
       setFocusCompletionPulse((current) => current + 1);
-      const nextStats = {
-        sessionsCompleted: stats.sessionsCompleted + 1,
-        totalFocusMinutes: stats.totalFocusMinutes + settings.pomodoro,
-        date: getDateKey(),
-      };
-      setStats(nextStats);
-
-      if (activeTaskId) {
-        setTasks((current) => current.map((task) => (
-          task.id === activeTaskId
-            ? { ...task, pomodoroCount: (task.pomodoroCount || 0) + 1 }
-            : task
-        )));
-      }
+      recordPomodoro(settings.pomodoro, activeTaskId);
 
       notify('Pomodoro session completed! Time for a breath');
-      const nextMode = nextStats.sessionsCompleted % 4 === 0 ? 'longBreak' : 'shortBreak';
+      const nextMode = (stats.sessionsCompleted + 1) % 4 === 0 ? 'longBreak' : 'shortBreak';
       switchMode(nextMode, settings.autoStartBreaks);
       return;
     }
 
     notify('Break is over! Ready to return to flow?');
     switchMode('pomodoro', settings.autoStartPomodoros);
-  }, [activeTaskId, audio, burst, mode, notify, settings, stats, switchMode]);
+  }, [activeTaskId, audio, burst, mode, notify, recordPomodoro, settings, stats, switchMode]);
 
   completeSessionRef.current = handleSessionComplete;
 
@@ -242,6 +211,23 @@ export function useFocusFlow() {
     notify(`Now focusing on: "${task.title}"`);
   }, [activeTaskId, notify, tasks]);
 
+  const setCurrentDuration = useCallback((minutes) => {
+    const settingKey = mode === 'shortBreak'
+      ? 'shortBreak'
+      : mode === 'longBreak'
+        ? 'longBreak'
+        : 'pomodoro';
+    const maximum = settingKey === 'pomodoro' ? 90 : settingKey === 'shortBreak' ? 30 : 60;
+    const durationMinutes = clampSetting(minutes, 1, maximum, settings[settingKey]);
+    setSettings({ [settingKey]: durationMinutes });
+    if (!isRunning) {
+      const duration = durationMinutes * 60;
+      setTotalDuration(duration);
+      setTimeRemaining(duration);
+    }
+    notify(`Timer set to ${durationMinutes} minutes`);
+  }, [isRunning, mode, notify, setSettings, settings]);
+
   const moveTask = useCallback((taskId, direction) => {
     setTasks((current) => {
       const index = current.findIndex((task) => task.id === taskId);
@@ -308,7 +294,7 @@ export function useFocusFlow() {
 
   const toggleSound = useCallback(() => {
     if (soundEnabled) audio.playTick();
-    setSoundEnabled((enabled) => !enabled);
+    setSoundEnabled(!soundEnabled);
     notify(soundEnabled ? 'Sound effects muted' : 'Sound effects enabled');
   }, [audio, notify, soundEnabled]);
 
@@ -335,14 +321,12 @@ export function useFocusFlow() {
 
   const setPianoTrack = useCallback((track) => {
     setSettings((current) => ({ ...current, pianoTrack: track }));
-    localStorage.setItem(STORAGE_KEYS.pianoTrack, track);
     notify('Piano track updated');
   }, [notify]);
 
   const setPianoVolume = useCallback((volume) => {
     const nextVolume = Math.min(1, Math.max(0, Number(volume)));
     setSettings((current) => ({ ...current, pianoVolume: nextVolume }));
-    localStorage.setItem(STORAGE_KEYS.pianoVolume, String(nextVolume));
   }, []);
 
   const openSettings = useCallback(() => setSettingsOpen(true), []);
@@ -376,6 +360,7 @@ export function useFocusFlow() {
     openSettings,
     persona,
     resetTimer,
+    setCurrentDuration,
     setActiveFocusTask,
     setPianoTrack,
     setPianoVolume,

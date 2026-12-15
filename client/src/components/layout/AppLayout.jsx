@@ -5,8 +5,12 @@ export default function AppLayout({
   canvasRef,
   backdropMode,
   blurLevel,
+  customBackground,
+  visualTheme,
+  wallpapers,
+  selectedWallpaper,
+  onSelectWallpaper,
   isTimerRunning,
-  persona,
   header,
   footer,
   children,
@@ -19,7 +23,11 @@ export default function AppLayout({
         canvasRef={canvasRef}
         mode={backdropMode}
         blurLevel={blurLevel}
-        persona={persona}
+        customBackground={customBackground}
+        visualTheme={visualTheme}
+        wallpapers={wallpapers}
+        selectedWallpaper={selectedWallpaper}
+        onSelectWallpaper={onSelectWallpaper}
         isTimerRunning={isTimerRunning}
       />
       <div className="app-wrapper mx-auto w-full">

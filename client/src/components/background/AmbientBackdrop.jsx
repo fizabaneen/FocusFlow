@@ -1,32 +1,15 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
-import { getTheme } from '../../config/themes.js';
+import { useEffect, useRef } from 'react';
+import { VISUAL_THEME_BY_ID } from '../../config/themes.js';
 
-const API_BASE_URL = import.meta.env.PROD
-  ? ''
-  : (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 const PARTICLES = Array.from({ length: 42 }, (_, index) => ({
   x: ((index * 197 + 31) % 997) / 997,
   y: ((index * 379 + 17) % 991) / 991,
   phase: index * 0.73,
 }));
-const FALLBACK_WALLPAPERS = [
-  {
-    id: 'fallback-space',
-    url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1920&q=85',
-  },
-  {
-    id: 'fallback-night-sky',
-    url: 'https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=1920&q=85',
-  },
-  {
-    id: 'fallback-architecture',
-    url: 'https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1920&q=85',
-  },
-];
 
-function getAccentRgb(persona) {
-  const accent = getTheme(persona)?.accent || '#E63946';
+function getAccentRgb(visualTheme) {
+  const accent = VISUAL_THEME_BY_ID[visualTheme]?.accent || '#A5B4FC';
   return [
     Number.parseInt(accent.slice(1, 3), 16),
     Number.parseInt(accent.slice(3, 5), 16),
@@ -38,55 +21,18 @@ export default function AmbientBackdrop({
   canvasRef,
   mode,
   blurLevel,
-  persona,
   isTimerRunning,
+  customBackground,
+  visualTheme,
+  wallpapers,
+  selectedWallpaper,
+  onSelectWallpaper,
 }) {
   const hudCanvasRef = useRef(null);
-  const [wallpapers, setWallpapers] = useState([]);
-  const [wallpaperIndex, setWallpaperIndex] = useState(0);
 
   useEffect(() => {
-    const controller = new AbortController();
-    const query = new URLSearchParams({ theme: persona });
-
-    async function loadWallpapers() {
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/wallpapers?${query}`, {
-          signal: controller.signal,
-        });
-        if (!response.ok) {
-          throw new Error(`Wallpaper request failed with HTTP ${response.status}`);
-        }
-
-        const payload = await response.json();
-        if (!Array.isArray(payload.wallpapers)) {
-          throw new Error('Wallpaper service returned an invalid response');
-        }
-
-        setWallpapers(payload.wallpapers.filter((wallpaper) => (
-          typeof wallpaper.url === 'string' && typeof wallpaper.id === 'string'
-        )));
-        setWallpaperIndex(0);
-      } catch (error) {
-        if (error.name !== 'AbortError') {
-          setWallpapers(FALLBACK_WALLPAPERS);
-          setWallpaperIndex(0);
-          console.error('Unable to load ambient wallpapers:', error);
-        }
-      }
-    }
-
-    loadWallpapers();
-    return () => controller.abort();
-  }, [persona]);
-
-  useEffect(() => {
-    if (mode === 'minimal' || wallpapers.length < 2) return undefined;
-    const interval = window.setInterval(() => {
-      setWallpaperIndex((current) => (current + 1) % wallpapers.length);
-    }, 18000);
-    return () => window.clearInterval(interval);
-  }, [mode, wallpapers.length]);
+    if (!selectedWallpaper && wallpapers.length) onSelectWallpaper(wallpapers[0]);
+  }, [onSelectWallpaper, selectedWallpaper, wallpapers]);
 
   useEffect(() => {
     document.documentElement.style.setProperty('--glass-blur-level', `${blurLevel}px`);
@@ -102,7 +48,7 @@ export default function AmbientBackdrop({
     let height = 0;
     const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const accent = getAccentRgb(persona);
+    const accent = getAccentRgb(visualTheme);
 
     const resize = () => {
       width = window.innerWidth;
@@ -161,9 +107,11 @@ export default function AmbientBackdrop({
       window.cancelAnimationFrame(frameId);
       context.clearRect(0, 0, width, height);
     };
-  }, [isTimerRunning, mode, persona]);
+  }, [isTimerRunning, mode, visualTheme]);
 
-  const currentWallpaper = wallpapers[wallpaperIndex];
+  const currentWallpaper = mode === 'custom'
+    ? customBackground ? { id: 'custom-backdrop', url: customBackground } : null
+    : selectedWallpaper || wallpapers[0];
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   return (

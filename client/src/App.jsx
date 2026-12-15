@@ -1,58 +1,68 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { BACKDROP_MODES } from './components/background/BackdropControl.jsx';
-import AmbientMusicControl from './components/audio/AmbientMusicControl.jsx';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import SoundMixer from './components/audio/SoundMixer.jsx';
 import BrandHeader from './components/brand/BrandHeader.jsx';
 import AppLayout from './components/layout/AppLayout.jsx';
 import SettingsModal from './components/layout/SettingsModal.jsx';
 import TasksDrawer from './components/tasks/TasksDrawer.jsx';
 import TasksPanel from './components/tasks/TasksPanel.jsx';
 import TimerPanel from './components/timer/TimerPanel.jsx';
+import { getDateKey } from './config/constants.js';
 import { useFocusFlow } from './hooks/useFocusFlow.js';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts.js';
+import { useWallpapers } from './hooks/useWallpapers.js';
+import { useFocusStore } from './store/useFocusStore.js';
 
-const DEFAULT_BLUR_LEVEL = 20;
-const BLUR_PREFERENCE_VERSION = '2';
-
-function loadBackdropMode() {
-  const savedMode = localStorage.getItem('focusflow_backdrop_mode');
-  return BACKDROP_MODES.includes(savedMode) ? savedMode : 'minimal';
-}
-
-function loadBlurLevel() {
-  const savedLevel = localStorage.getItem('focusflow_blur_level');
-  const savedVersion = localStorage.getItem('focusflow_blur_level_version');
-  if (
-    savedVersion !== BLUR_PREFERENCE_VERSION
-    && (savedLevel === null || Number(savedLevel) === 14)
-  ) {
-    return DEFAULT_BLUR_LEVEL;
-  }
-  if (savedLevel === null) return DEFAULT_BLUR_LEVEL;
-  const parsedLevel = Number(savedLevel);
-  return Number.isFinite(parsedLevel)
-    ? Math.min(24, Math.max(0, parsedLevel))
-    : DEFAULT_BLUR_LEVEL;
-}
+const StatsModal = lazy(() => import('./components/layout/StatsModal.jsx'));
 
 export default function App() {
   const flow = useFocusFlow();
   const taskInputRef = useRef(null);
   const [tasksDrawerOpen, setTasksDrawerOpen] = useState(false);
-  const [backdropMode, setBackdropMode] = useState(loadBackdropMode);
-  const [blurLevel, setBlurLevel] = useState(loadBlurLevel);
+  const [statsOpen, setStatsOpen] = useState(false);
+  const [zenMode, setZenMode] = useState(false);
+  const backdropMode = useFocusStore((state) => state.backdropMode);
+  const setBackdropMode = useFocusStore((state) => state.setBackdropMode);
+  const selectedWallpaper = useFocusStore((state) => state.selectedWallpaper);
+  const setSelectedWallpaper = useFocusStore((state) => state.setSelectedWallpaper);
+  const blurLevel = useFocusStore((state) => state.blurLevel);
+  const setBlurLevel = useFocusStore((state) => state.setBlurLevel);
+  const visualTheme = useFocusStore((state) => state.visualTheme);
+  const setVisualTheme = useFocusStore((state) => state.setVisualTheme);
+  const customBackground = useFocusStore((state) => state.customBackground);
+  const setCustomBackground = useFocusStore((state) => state.setCustomBackground);
+  const dailyGoalMinutes = useFocusStore((state) => state.dailyGoalMinutes);
+  const setDailyGoalMinutes = useFocusStore((state) => state.setDailyGoalMinutes);
+  const mixerVolumes = useFocusStore((state) => state.mixerVolumes);
+  const setMixerVolume = useFocusStore((state) => state.setMixerVolume);
+  const wallpapers = useWallpapers(flow.persona);
+  const selectWallpaper = useCallback((wallpaper) => {
+    setSelectedWallpaper(wallpaper);
+    setBackdropMode('wallpaper');
+  }, [setBackdropMode, setSelectedWallpaper]);
   const openTasksDrawer = useCallback(() => setTasksDrawerOpen(true), []);
   const closeTasksDrawer = useCallback(() => setTasksDrawerOpen(false), []);
+  const openStats = useCallback(() => setStatsOpen(true), []);
+  const closeStats = useCallback(() => setStatsOpen(false), []);
+  const exitZen = useCallback(() => setZenMode(false), []);
+  const toggleZen = useCallback(() => setZenMode((enabled) => !enabled), []);
   const selectFocusTask = useCallback((taskId) => {
     flow.setActiveFocusTask(taskId);
     closeTasksDrawer();
   }, [closeTasksDrawer, flow.setActiveFocusTask]);
   const activeTaskCount = flow.tasks.filter((task) => !task.completed).length;
+  const dailyFocusMinutes = (
+    (flow.stats.date === getDateKey() ? flow.stats.totalFocusMinutes : 0)
+    + (flow.mode === 'pomodoro'
+      ? Math.max(0, flow.totalDuration - flow.timeRemaining) / 60
+      : 0)
+  );
 
   useEffect(() => {
-    localStorage.setItem('focusflow_backdrop_mode', backdropMode);
-    localStorage.setItem('focusflow_blur_level', String(blurLevel));
-    localStorage.setItem('focusflow_blur_level_version', BLUR_PREFERENCE_VERSION);
-  }, [backdropMode, blurLevel]);
+    document.documentElement.dataset.zenMode = zenMode && flow.isRunning ? 'true' : 'false';
+    return () => {
+      delete document.documentElement.dataset.zenMode;
+    };
+  }, [flow.isRunning, zenMode]);
 
   useKeyboardShortcuts({
     isRunning: flow.isRunning,
@@ -61,6 +71,8 @@ export default function App() {
     onSkip: flow.skipTimer,
     onCloseSettings: flow.closeSettings,
     onCloseTasks: closeTasksDrawer,
+    onCloseStats: closeStats,
+    onExitZen: exitZen,
     onOpenTasks: openTasksDrawer,
     taskInputRef,
   });
@@ -71,20 +83,34 @@ export default function App() {
         canvasRef={flow.canvasRef}
         backdropMode={backdropMode}
         blurLevel={blurLevel}
+        customBackground={customBackground}
+        visualTheme={visualTheme}
+        wallpapers={wallpapers}
+        selectedWallpaper={selectedWallpaper}
+        onSelectWallpaper={setSelectedWallpaper}
         isTimerRunning={flow.isRunning && flow.mode === 'pomodoro'}
-        persona={flow.persona}
         header={(
           <BrandHeader
             backdropMode={backdropMode}
             blurLevel={blurLevel}
+            customBackground={customBackground}
+            wallpapers={wallpapers}
+            selectedWallpaper={selectedWallpaper}
             persona={flow.persona}
-            stats={flow.stats}
             theme={flow.theme}
+            visualTheme={visualTheme}
+            zenMode={zenMode}
             onBackdropModeChange={setBackdropMode}
             onBlurLevelChange={setBlurLevel}
+            onCustomBackgroundChange={setCustomBackground}
+            onSelectWallpaper={selectWallpaper}
+            onOpenStats={openStats}
             onPersonaChange={flow.changePersona}
             onOpenSettings={flow.openSettings}
             onThemeToggle={flow.toggleTheme}
+            onToggleZen={toggleZen}
+            onVisualThemeChange={setVisualTheme}
+            onError={flow.notify}
           />
         )}
         toasts={flow.toasts}
@@ -98,19 +124,20 @@ export default function App() {
           settings={flow.settings}
           timeRemaining={flow.timeRemaining}
           totalDuration={flow.totalDuration}
+          dailyFocusMinutes={dailyFocusMinutes}
+          dailyGoalMinutes={dailyGoalMinutes}
           onModeChange={flow.changeMode}
           onReset={flow.resetTimer}
+          onSetDuration={flow.setCurrentDuration}
           onSkip={flow.skipTimer}
           onTimerToggle={flow.toggleTimer}
         />
       </AppLayout>
 
       <div className="focus-bottom-dock">
-        <AmbientMusicControl
-          track={flow.settings.pianoTrack}
-          volume={flow.settings.pianoVolume}
-          onTrackChange={flow.setPianoTrack}
-          onVolumeChange={flow.setPianoVolume}
+        <SoundMixer
+          volumes={mixerVolumes}
+          onVolumeChange={setMixerVolume}
           onError={flow.notify}
         />
         <TasksDrawer
@@ -146,6 +173,17 @@ export default function App() {
         onSoundToggle={flow.toggleSound}
         onTestChime={flow.testChime}
       />
+      {statsOpen && (
+        <Suspense fallback={null}>
+          <StatsModal
+            isOpen={statsOpen}
+            stats={flow.stats}
+            dailyGoalMinutes={dailyGoalMinutes}
+            onClose={closeStats}
+            onDailyGoalChange={setDailyGoalMinutes}
+          />
+        </Suspense>
+      )}
     </>
   );
 }
