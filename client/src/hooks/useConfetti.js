@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
 
-const COLORS = ['#E63946', '#FFFFFF', '#0A0A0A', '#262626'];
-
 export function useConfetti() {
   const canvasRef = useRef(null);
   const particlesRef = useRef([]);
@@ -60,6 +58,9 @@ export function useConfetti() {
   const burst = useCallback((count = 70) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const accent = getComputedStyle(document.documentElement)
+      .getPropertyValue('--accent-primary').trim() || '#A5B4FC';
+    const colors = [accent, '#FFFFFF', '#A5B4FC', '#818CF8'];
     for (let index = 0; index < count; index += 1) {
       particlesRef.current.push({
         x: canvas.width / 2 + (Math.random() - 0.5) * 300,
@@ -67,7 +68,7 @@ export function useConfetti() {
         vx: (Math.random() - 0.5) * 12,
         vy: -Math.random() * 10 - 4,
         size: Math.random() * 8 + 4,
-        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        color: colors[Math.floor(Math.random() * colors.length)],
         rotation: Math.random() * 360,
         rotSpeed: (Math.random() - 0.5) * 10,
         alpha: 1,

@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Check, ChevronDown, ChevronUp, Crosshair, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Pin, Trash2 } from 'lucide-react';
 
 export default function TaskItem({
   task,
@@ -95,12 +95,12 @@ export default function TaskItem({
         <button
           className={`btn-task-action btn-focus-task ${active ? 'active' : ''}`}
           type="button"
-          title={active ? 'Currently active focus' : 'Focus on this task'}
-          aria-label="Set as active focus task"
+          title={active ? 'Unpin focus task' : 'Focus on this task'}
+          aria-label={active ? 'Unpin focus task' : `Focus on ${task.title}`}
           aria-pressed={active}
           onClick={() => onFocus(task.id)}
         >
-          <Crosshair size={15} fill={active ? 'currentColor' : 'none'} />
+          <Pin size={15} fill={active ? 'currentColor' : 'none'} />
         </button>
         <button
           className="btn-task-action btn-delete-task"

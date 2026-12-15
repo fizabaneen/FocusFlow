@@ -120,6 +120,35 @@ export const THEMES = [
 
 export const THEME_BY_ID = Object.fromEntries(THEMES.map((theme) => [theme.value, theme]));
 export const PERSONAS = THEMES.map(({ value, label }) => ({ value, label }));
+export const VISUAL_THEMES = [
+  {
+    value: 'classic-noir',
+    label: 'Classic Noir',
+    accent: '#A5B4FC',
+    glow: 'rgba(165, 180, 252, 0.22)',
+    glass: 'rgba(17, 17, 23, 0.75)',
+    border: 'rgba(255, 255, 255, 0.08)',
+  },
+  {
+    value: 'midnight-indigo',
+    label: 'Midnight Indigo',
+    accent: '#818CF8',
+    glow: 'rgba(129, 140, 248, 0.24)',
+    glass: 'rgba(13, 16, 34, 0.78)',
+    border: 'rgba(199, 210, 254, 0.11)',
+  },
+  {
+    value: 'minimal-solid',
+    label: 'Minimal Solid',
+    accent: '#A5B4FC',
+    glow: 'rgba(165, 180, 252, 0.16)',
+    glass: '#111117',
+    border: 'rgba(255, 255, 255, 0.08)',
+  },
+];
+export const VISUAL_THEME_BY_ID = Object.fromEntries(
+  VISUAL_THEMES.map((theme) => [theme.value, theme]),
+);
 
 export function getTheme(value) {
   return THEME_BY_ID[value];
@@ -137,4 +166,32 @@ export function applyThemeTokens(value) {
   Object.entries(theme.tokens).forEach(([name, tokenValue]) => {
     root.style.setProperty(name, tokenValue);
   });
+}
+
+export function applyVisualTheme(value) {
+  const theme = VISUAL_THEME_BY_ID[value] || VISUAL_THEME_BY_ID['classic-noir'];
+  const root = document.documentElement;
+  root.dataset.visualTheme = theme.value;
+  root.style.setProperty('--accent-primary', theme.accent);
+  root.style.setProperty('--accent-glow', theme.glow);
+  root.style.setProperty('--glass-bg', theme.glass);
+  root.style.setProperty('--glass-border', theme.border);
+  root.style.setProperty('--focus-accent', theme.accent);
+  root.style.setProperty('--focus-accent-ink', '#111421');
+  root.style.setProperty('--accent-purple', theme.accent);
+  root.style.setProperty('--accent-purple-light', theme.glow);
+  root.style.setProperty('--accent-green', theme.accent);
+  root.style.setProperty('--accent-green-light', theme.glow);
+  root.style.setProperty('--accent-pink', theme.accent);
+  root.style.setProperty('--accent-pink-light', theme.glow);
+  root.style.setProperty('--accent-orange', theme.accent);
+  root.style.setProperty('--card-border-focus', theme.accent);
+  root.style.setProperty('--badge-work-bg', theme.glass);
+  root.style.setProperty('--badge-work-text', theme.accent);
+  root.style.setProperty('--badge-study-bg', theme.glass);
+  root.style.setProperty('--badge-study-text', theme.accent);
+  root.style.setProperty('--badge-personal-bg', theme.glass);
+  root.style.setProperty('--badge-personal-text', theme.accent);
+  root.style.setProperty('--badge-creative-bg', theme.glass);
+  root.style.setProperty('--badge-creative-text', theme.accent);
 }

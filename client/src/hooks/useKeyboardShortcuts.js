@@ -7,6 +7,8 @@ export function useKeyboardShortcuts({
   onSkip,
   onCloseSettings,
   onCloseTasks,
+  onCloseStats,
+  onExitZen,
   onOpenTasks,
   taskInputRef,
 }) {
@@ -15,6 +17,8 @@ export function useKeyboardShortcuts({
       if (event.key === 'Escape') {
         onCloseSettings();
         onCloseTasks();
+        onCloseStats();
+        onExitZen();
         return;
       }
 
@@ -40,5 +44,16 @@ export function useKeyboardShortcuts({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isRunning, onCloseSettings, onCloseTasks, onOpenTasks, onReset, onSkip, onToggleTimer, taskInputRef]);
+  }, [
+    isRunning,
+    onCloseSettings,
+    onCloseStats,
+    onCloseTasks,
+    onExitZen,
+    onOpenTasks,
+    onReset,
+    onSkip,
+    onToggleTimer,
+    taskInputRef,
+  ]);
 }
