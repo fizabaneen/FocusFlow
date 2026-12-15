@@ -64,16 +64,8 @@ export default function App() {
         persona={flow.persona}
         header={(
           <BrandHeader
-            backdropMode={backdropMode}
-            blurLevel={blurLevel}
-            soundEnabled={flow.soundEnabled}
             stats={flow.stats}
-            theme={flow.theme}
-            onBackdropModeChange={setBackdropMode}
-            onBlurLevelChange={setBlurLevel}
             onOpenSettings={flow.openSettings}
-            onThemeToggle={flow.toggleTheme}
-            onSoundToggle={flow.toggleSound}
           />
         )}
         footer={<CreatorFooter />}
