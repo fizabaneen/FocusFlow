@@ -10,8 +10,9 @@
 /* ---------------- CSS Variables & Design Tokens ---------------- */
 :root {
   /* Fonts */
-  --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-display: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-heading: 'Plus Jakarta Sans', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 
   /* Transitions */
   --trans-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
@@ -568,6 +569,27 @@ body {
   transition: background-color var(--trans-smooth), color var(--trans-smooth);
 }
 
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+}
+
+button {
+  font-family: var(--font-body);
+}
+
+.time-display,
+.streak-ratio,
+.mode-duration-badge,
+.focus-summary-total strong,
+.focus-summary-target,
+.badge-num,
+.count-pill,
+.filter-count,
+.task-pomo-tally {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------------- Ambient Wallpaper & HUD ---------------- */
 .ambient-background {
   position: fixed;
@@ -823,7 +845,7 @@ html[data-theme="light"] .ambient-wallpaper-overlay {
 }
 
 .brand-title {
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
   font-size: 1.35rem;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -1291,13 +1313,11 @@ html[data-theme="light"] .moon-icon {
 }
 
 .time-display {
-  font-family: var(--font-display);
   font-size: 4.5rem;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
   color: var(--text-primary);
-  font-variant-numeric: tabular-nums;
   margin: 8px 0 18px;
   text-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
 }
@@ -1612,7 +1632,7 @@ html[data-theme="light"] .moon-icon {
 }
 
 .badge-num {
-  font-family: var(--font-display);
+  font-family: var(--font-mono);
   font-size: 1.18rem;
   font-weight: 700;
   color: var(--text-primary);
@@ -1645,7 +1665,7 @@ html[data-theme="light"] .moon-icon {
 }
 
 .tasks-heading {
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -2179,7 +2199,7 @@ kbd {
   color: var(--text-secondary);
   border-radius: 4px;
   padding: 2px 6px;
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 0.7rem;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
@@ -2233,7 +2253,7 @@ kbd {
 }
 
 .modal-title {
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--text-primary);
