@@ -75,7 +75,6 @@ export default function App() {
         persona={flow.persona}
         header={(
           <BrandHeader
-<<<<<<< HEAD
             backdropMode={backdropMode}
             blurLevel={blurLevel}
             persona={flow.persona}
@@ -86,10 +85,6 @@ export default function App() {
             onPersonaChange={flow.changePersona}
             onOpenSettings={flow.openSettings}
             onThemeToggle={flow.toggleTheme}
-=======
-            stats={flow.stats}
-            onOpenSettings={flow.openSettings}
->>>>>>> origin/main
           />
         )}
         toasts={flow.toasts}

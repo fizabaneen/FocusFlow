@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { useEffect, useRef, useState } from 'react';
 import { BarChart3, Settings } from 'lucide-react';
 import BackdropControl from '../background/BackdropControl.jsx';
@@ -37,23 +36,11 @@ export default function BrandHeader({
       document.removeEventListener('keydown', closeOnEscape);
     };
   }, [statsOpen]);
-=======
-import { useState } from 'react';
-import { BarChart3, Settings } from 'lucide-react';
-import FocusFlowLogo from './FocusFlowLogo.jsx';
-
-export default function BrandHeader({
-  stats,
-  onOpenSettings,
-}) {
-  const [statsOpen, setStatsOpen] = useState(false);
->>>>>>> origin/main
 
   return (
     <header className="app-header">
       <FocusFlowLogo />
 
-<<<<<<< HEAD
       <nav className="header-actions" aria-label="FocusFlow tools">
         <div className="header-popover-control" ref={statsControlRef}>
           <button
@@ -63,23 +50,11 @@ export default function BrandHeader({
             aria-label="Stats and streaks"
             aria-expanded={statsOpen}
             aria-controls={statsOpen ? 'focus-stats-popover' : undefined}
-=======
-      <div className="header-actions">
-        <div className="header-stats-control">
-          <button
-            className="header-btn icon-only"
-            type="button"
-            title="Focus statistics"
-            aria-label="Focus statistics"
-            aria-expanded={statsOpen}
-            aria-controls="focus-stats-popover"
->>>>>>> origin/main
             onClick={() => setStatsOpen((isOpen) => !isOpen)}
           >
             <BarChart3 size={18} aria-hidden="true" />
           </button>
           {statsOpen && (
-<<<<<<< HEAD
             <div className="focus-stats-popover" id="focus-stats-popover" role="region" aria-label="Focus statistics">
               <p className="focus-stats-title">Your focus</p>
               <div className="focus-stats-row">
@@ -118,38 +93,14 @@ export default function BrandHeader({
           type="button"
           title="Timer settings"
           aria-label="Timer settings"
-          onClick={onOpenSettings}
-=======
-            <div className="header-stats-popover" id="focus-stats-popover" role="region" aria-label="Focus statistics">
-              <div className="header-stats-item">
-                <span>Focus today</span>
-                <strong>{stats.totalFocusMinutes} min</strong>
-              </div>
-              <div className="header-stats-item">
-                <span>Sessions</span>
-                <strong>{stats.sessionsCompleted}</strong>
-              </div>
-            </div>
-          )}
-        </div>
-        <button
-          className="header-btn icon-only"
-          type="button"
-          title="Timer Settings"
-          aria-label="Timer Settings"
           onClick={() => {
             setStatsOpen(false);
             onOpenSettings();
           }}
->>>>>>> origin/main
         >
           <Settings size={18} aria-hidden="true" />
         </button>
-<<<<<<< HEAD
       </nav>
-=======
-      </div>
->>>>>>> origin/main
     </header>
   );
 }
