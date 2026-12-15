@@ -6,12 +6,15 @@ export function useKeyboardShortcuts({
   onReset,
   onSkip,
   onCloseSettings,
+  onCloseTasks,
+  onOpenTasks,
   taskInputRef,
 }) {
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
         onCloseSettings();
+        onCloseTasks();
         return;
       }
 
@@ -31,11 +34,11 @@ export function useKeyboardShortcuts({
         onSkip();
       } else if (event.key === '/') {
         event.preventDefault();
-        taskInputRef.current?.focus();
+        onOpenTasks();
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isRunning, onCloseSettings, onReset, onSkip, onToggleTimer, taskInputRef]);
+  }, [isRunning, onCloseSettings, onCloseTasks, onOpenTasks, onReset, onSkip, onToggleTimer, taskInputRef]);
 }

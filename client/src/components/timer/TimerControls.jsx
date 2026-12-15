@@ -14,17 +14,28 @@ export default function TimerControls({ isRunning, onToggle, onReset, onSkip }) 
         <span>{isRunning ? 'Pause' : 'Start'}</span>
       </button>
       <button
+<<<<<<< HEAD
+        className="control-btn secondary reset-icon-btn"
+=======
         className="control-btn secondary"
+>>>>>>> origin/main
         type="button"
         title="Reset Session (R)"
         aria-label="Reset Timer"
         onClick={onReset}
       >
+<<<<<<< HEAD
+        <RotateCcw size={18} strokeWidth={2.2} />
+      </button>
+      <button
+        className="control-btn secondary skip-btn"
+=======
         <RotateCcw size={20} strokeWidth={2.2} />
         <span>Reset</span>
       </button>
       <button
         className="control-btn secondary"
+>>>>>>> origin/main
         type="button"
         title="Skip Session (S)"
         aria-label="Skip to next session"

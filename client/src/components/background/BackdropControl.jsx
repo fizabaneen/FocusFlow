@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Layers } from 'lucide-react';
+import { Layers, Moon, Sun } from 'lucide-react';
+import { THEMES } from '../../config/themes.js';
 
 const MODES = [
   { value: 'wallpaper', label: 'Wallpaper + HUD' },
@@ -12,8 +13,12 @@ export const BACKDROP_MODES = MODES.map(({ value }) => value);
 export default function BackdropControl({
   mode,
   blurLevel,
+  persona,
+  theme,
   onModeChange,
   onBlurLevelChange,
+  onPersonaChange,
+  onThemeToggle,
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const controlRef = useRef(null);
@@ -41,8 +46,8 @@ export default function BackdropControl({
       <button
         className="header-btn icon-only"
         type="button"
-        title="Backdrop settings"
-        aria-label="Backdrop settings"
+        title="Backgrounds"
+        aria-label="Backgrounds"
         aria-expanded={isOpen}
         aria-controls="backdrop-settings"
         onClick={() => setIsOpen((open) => !open)}
@@ -65,6 +70,23 @@ export default function BackdropControl({
               </button>
             ))}
           </div>
+          <label className="backdrop-persona-label" htmlFor="backdrop-persona">
+            <span>Focus style</span>
+            <select
+              className="backdrop-persona-select"
+              id="backdrop-persona"
+              value={persona}
+              onChange={(event) => onPersonaChange(event.target.value)}
+            >
+              {THEMES.map(({ value, label }) => (
+                <option value={value} key={value}>{label}</option>
+              ))}
+            </select>
+          </label>
+          <button className="backdrop-theme-toggle" type="button" onClick={onThemeToggle}>
+            {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+            <span>Switch to {theme === 'dark' ? 'light' : 'dark'} theme</span>
+          </button>
           <label className="backdrop-blur-label" htmlFor="backdrop-blur-level">
             <span>Blur level</span>
             <output htmlFor="backdrop-blur-level">{blurLevel}px</output>
