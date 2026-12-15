@@ -1,7 +1,7 @@
 import { TIMER_MODES } from '../../config/constants.js';
 
 const MODE_LABELS = {
-  pomodoro: 'Pomodoro',
+  pomodoro: 'Focus',
   shortBreak: 'Short Break',
   longBreak: 'Long Break',
 };

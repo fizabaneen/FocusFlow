@@ -26,7 +26,7 @@ export default function TimerPanel({
   const timeText = `${String(Math.floor(timeRemaining / 60)).padStart(2, '0')}:${String(Math.floor(timeRemaining % 60)).padStart(2, '0')}`;
 
   return (
-    <section className="panel timer-panel glass-card" aria-label="Pomodoro Timer Section">
+    <section className="panel timer-panel" aria-label="Pomodoro Timer Section">
       <PersonaThemeSelector selectedTheme={persona} onChange={onPersonaChange} />
 
       <TimerModeTabs mode={mode} settings={settings} onChange={onModeChange} />
@@ -41,7 +41,6 @@ export default function TimerPanel({
       />
       <TimerControls
         isRunning={isRunning}
-        mode={mode}
         onToggle={() => onTimerToggle(isRunning)}
         onReset={onReset}
         onSkip={onSkip}
