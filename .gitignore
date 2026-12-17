@@ -1,7 +1,7 @@
 node_modules/
 **/node_modules/
 client/dist/
-**/dist/
+!**/dist/
 !client/public/assets/
 !client/public/favicon.svg
 coverage/
