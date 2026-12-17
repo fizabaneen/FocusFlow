@@ -113,7 +113,7 @@ Set `PEXELS_API_KEY` in Vercel project environment variables if you want live Pe
 ## Creators
 
 - [Murtaza Ali Khan](https://github.com/murtazakhanpro) - Lead Software Engineer & AI/ML Engineer
-- [Fiza Baneen Khan](https://www.fizabaneen.com) - Software Developer
+- [Fiza Baneen Khan](https://www.fizabaneen.com) - Software Engineer
 
  License
 
