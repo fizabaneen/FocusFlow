@@ -52,11 +52,10 @@ api/
   [...path].js                        Vercel serverless Express function
 client/
   public/
-    assets/audio/                     Bundled piano ambience tracks
-    favicon.svg
+    (Binary assets are intentionally excluded; the logo is text-based.)
   src/
     components/
-      audio/                          Ambient audio player
+      audio/                          Locally generated ambient sound mixer
       background/                     Wallpaper, HUD, and backdrop controls
       brand/                          Logo, header badge, and creator footer
       layout/                          App layout, settings, and toasts
@@ -75,6 +74,11 @@ server/
     app.js                             Express app, API routes, and local static hosting
 vercel.json                            Vercel build and SPA rewrite configuration
 ```
+
+Binary assets are intentionally not distributed in this repository. Files added
+under `client/public/assets/` and `client/public/favicon.svg` are ignored by Git.
+Ambient sound effects are generated locally by the app and do not require bundled
+audio files.
 
 ## Hero & HUD themes
 

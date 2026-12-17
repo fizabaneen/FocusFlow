@@ -2,7 +2,6 @@ import {
   createStarterTasks,
   DEFAULT_SETTINGS,
   getDateKey,
-  normalizeTrack,
   STORAGE_KEYS,
 } from './constants.js';
 import { resolvePersona } from './themes.js';
@@ -26,15 +25,7 @@ export function loadSettings() {
   return {
     ...DEFAULT_SETTINGS,
     ...saved,
-    pianoTrack: normalizeTrack(saved?.pianoTrack || localStorage.getItem(STORAGE_KEYS.pianoTrack)),
-    pianoVolume: readVolume(saved?.pianoVolume),
   };
-}
-
-function readVolume(savedVolume) {
-  const storedVolume = localStorage.getItem(STORAGE_KEYS.pianoVolume);
-  const volume = Number(storedVolume ?? savedVolume ?? DEFAULT_SETTINGS.pianoVolume);
-  return Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : DEFAULT_SETTINGS.pianoVolume;
 }
 
 export function loadStats() {

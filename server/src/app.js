@@ -12,6 +12,15 @@ const developmentOrigins = new Set([
 ]);
 
 app.disable('x-powered-by');
+app.use((_request, response, next) => {
+  response.set({
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  });
+  next();
+});
 app.use(express.json({ limit: '1mb' }));
 
 app.use('/api', (request, response, next) => {
