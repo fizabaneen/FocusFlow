@@ -5,8 +5,6 @@ export const STORAGE_KEYS = {
   persona: 'focusflow_persona',
   stats: 'focusflow_stats',
   soundEnabled: 'focusflow_sound_enabled',
-  pianoVolume: 'focusflow_piano_volume',
-  pianoTrack: 'focusflow_piano_track',
 };
 
 export const DEFAULT_SETTINGS = {
@@ -15,14 +13,7 @@ export const DEFAULT_SETTINGS = {
   longBreak: 15,
   autoStartBreaks: false,
   autoStartPomodoros: false,
-  pianoTrack: '/assets/audio/piano.mp3',
-  pianoVolume: 0.5,
 };
-
-export const AUDIO_TRACKS = [
-  { value: '/assets/audio/piano.mp3', label: 'Luminbird — Nothing Like Home' },
-  { value: '/assets/audio/steadfast.mp3', label: 'Brock Hewitt — Steadfast' },
-];
 
 export const TASK_CATEGORIES = ['Work', 'Study', 'Personal', 'Creative'];
 export const TASK_PRIORITIES = ['high', 'medium', 'low'];
@@ -47,11 +38,6 @@ export function getModeTitle(mode) {
   if (mode === 'shortBreak') return 'Short Break';
   if (mode === 'longBreak') return 'Long Break';
   return 'Deep Focus';
-}
-
-export function normalizeTrack(track) {
-  if (track?.includes('steadfast')) return '/assets/audio/steadfast.mp3';
-  return '/assets/audio/piano.mp3';
 }
 
 export function createStarterTasks() {

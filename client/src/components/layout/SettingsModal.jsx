@@ -10,8 +10,6 @@ function getDraft(settings) {
     longBreak: settings.longBreak,
     autoStartBreaks: settings.autoStartBreaks,
     autoStartPomodoros: settings.autoStartPomodoros,
-    pianoTrack: settings.pianoTrack,
-    pianoVolume: settings.pianoVolume,
   };
 }
 
@@ -33,11 +31,7 @@ export default function SettingsModal({
   const update = (key, value) => setDraft((current) => ({ ...current, [key]: value }));
 
   const restoreDefaults = () => {
-    setDraft((current) => ({
-      ...getDraft(DEFAULT_SETTINGS),
-      pianoTrack: current.pianoTrack,
-      pianoVolume: current.pianoVolume,
-    }));
+    setDraft(getDraft(DEFAULT_SETTINGS));
   };
 
   return (

@@ -3,7 +3,6 @@ import {
   DEFAULT_SETTINGS,
   formatTime,
   getModeTitle,
-  normalizeTrack,
   TIMER_MODES,
 } from '../config/constants.js';
 import { applyThemeTokens, applyVisualTheme, getTheme, resolvePersona } from '../config/themes.js';
@@ -306,8 +305,6 @@ export function useFocusFlow() {
       longBreak: clampSetting(draft.longBreak, 1, 60, DEFAULT_SETTINGS.longBreak),
       autoStartBreaks: Boolean(draft.autoStartBreaks),
       autoStartPomodoros: Boolean(draft.autoStartPomodoros),
-      pianoTrack: normalizeTrack(draft.pianoTrack || settings.pianoTrack),
-      pianoVolume: Math.min(1, Math.max(0, Number(draft.pianoVolume ?? settings.pianoVolume))),
     };
     setSettings(nextSettings);
     if (!isRunning) {
@@ -318,16 +315,6 @@ export function useFocusFlow() {
     setSettingsOpen(false);
     notify('Settings saved successfully');
   }, [isRunning, mode, notify, settings]);
-
-  const setPianoTrack = useCallback((track) => {
-    setSettings((current) => ({ ...current, pianoTrack: track }));
-    notify('Piano track updated');
-  }, [notify]);
-
-  const setPianoVolume = useCallback((volume) => {
-    const nextVolume = Math.min(1, Math.max(0, Number(volume)));
-    setSettings((current) => ({ ...current, pianoVolume: nextVolume }));
-  }, []);
 
   const openSettings = useCallback(() => setSettingsOpen(true), []);
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
@@ -362,8 +349,6 @@ export function useFocusFlow() {
     resetTimer,
     setCurrentDuration,
     setActiveFocusTask,
-    setPianoTrack,
-    setPianoVolume,
     settings,
     settingsOpen,
     skipTimer,

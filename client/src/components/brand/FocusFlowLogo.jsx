@@ -2,12 +2,7 @@ export default function FocusFlowLogo() {
   return (
     <div className="brand-area">
       <div className="brand-icon inline-flex items-center justify-center">
-        <img
-          className="brand-logo-image"
-          src="/assets/graphics/logo_background_removed.png"
-          alt=""
-          aria-hidden="true"
-        />
+        <span className="text-2xl font-bold" aria-hidden="true">F</span>
       </div>
       <div className="brand-text">
         <h1 className="brand-title">FocusFlow</h1>

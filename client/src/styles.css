@@ -846,13 +846,6 @@ html[data-theme="light"] .ambient-wallpaper-overlay {
   transition: transform var(--trans-bounce);
 }
 
-.brand-logo-image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
 .brand-icon:hover {
   transform: rotate(8deg) scale(1.05);
 }
