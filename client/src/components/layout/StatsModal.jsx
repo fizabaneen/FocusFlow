@@ -192,22 +192,22 @@ export default function StatsModal({
               <div className="stats-chart">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 8, right: 4, bottom: 0, left: -18 }}>
-                    <CartesianGrid stroke="rgba(255,255,255,0.07)" vertical={false} />
+                    <CartesianGrid stroke="var(--glass-border)" vertical={false} />
                     <XAxis
                       dataKey="label"
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fill: '#8B8D9A', fontSize: 11 }}
+                      tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
                       interval={selectedRange.days > 7 ? 4 : 0}
                     />
                     <YAxis
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fill: '#8B8D9A', fontSize: 11 }}
+                      tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
                       allowDecimals={false}
                     />
                     <Tooltip
-                      cursor={{ fill: 'rgba(255,255,255,0.04)' }}
+                      cursor={{ fill: 'color-mix(in srgb, var(--text-primary) 5%, transparent)' }}
                       contentStyle={{
                         border: '1px solid var(--glass-border)',
                         borderRadius: 12,

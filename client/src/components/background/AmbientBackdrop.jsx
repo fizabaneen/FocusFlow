@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef } from 'react';
 import { VISUAL_THEME_BY_ID } from '../../config/themes.js';
+import { DEFAULT_WALLPAPER } from '../../config/wallpapers.js';
 
 const PARTICLES = Array.from({ length: 42 }, (_, index) => ({
   x: ((index * 197 + 31) % 997) / 997,
@@ -31,7 +32,11 @@ export default function AmbientBackdrop({
   const hudCanvasRef = useRef(null);
 
   useEffect(() => {
-    if (!selectedWallpaper && wallpapers.length) onSelectWallpaper(wallpapers[0]);
+    if (!selectedWallpaper) {
+      const defaultWallpaper = wallpapers.find(({ id }) => id === DEFAULT_WALLPAPER.id)
+        || DEFAULT_WALLPAPER;
+      onSelectWallpaper(defaultWallpaper);
+    }
   }, [onSelectWallpaper, selectedWallpaper, wallpapers]);
 
   useEffect(() => {
@@ -111,7 +116,7 @@ export default function AmbientBackdrop({
 
   const currentWallpaper = mode === 'custom'
     ? customBackground ? { id: 'custom-backdrop', url: customBackground } : null
-    : selectedWallpaper || wallpapers[0];
+    : selectedWallpaper || DEFAULT_WALLPAPER;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   return (
