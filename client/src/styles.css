@@ -84,16 +84,16 @@ html[data-theme="dark"] {
 
 /* ================= WARM LIGHT THEME ================= */
 html[data-theme="light"] {
-  --bg-primary: #FAFAFA;
-  --bg-surface: #FAFAFA;
+  --bg-primary: #F7F8FC;
+  --bg-surface: #F7F8FC;
   --bg-surface-elevated: #FFFFFF;
-  --bg-surface-hover: #F2F2F2;
-  --card-border: #262626;
+  --bg-surface-hover: #EEF1F7;
+  --card-border: #D8DEE8;
   --card-border-focus: #E63946;
 
-  --text-primary: #0A0A0A;
-  --text-secondary: #4A4A4A;
-  --text-muted: #737373;
+  --text-primary: #111827;
+  --text-secondary: #3F4755;
+  --text-muted: #626D7E;
 
   --accent-purple: #E63946;
   --accent-purple-light: rgba(230, 57, 70, 0.10);
@@ -119,7 +119,7 @@ html[data-theme="light"] {
   --badge-creative-text: #0A0A0A;
 
   --input-bg: #FFFFFF;
-  --modal-backdrop: rgba(10, 10, 10, 0.55);
+  --modal-backdrop: rgba(15, 23, 42, 0.34);
 }
 
 /* Focus Persona palettes */
@@ -624,8 +624,12 @@ button {
   background: linear-gradient(125deg, rgba(10, 10, 10, 0.68), rgba(10, 10, 10, 0.44));
 }
 
+html[data-theme="light"] .ambient-wallpaper-image {
+  filter: brightness(0.82) saturate(1.08) contrast(1.06);
+}
+
 html[data-theme="light"] .ambient-wallpaper-overlay {
-  background: linear-gradient(125deg, rgba(250, 250, 250, 0.76), rgba(250, 250, 250, 0.58));
+  background: rgba(248, 250, 252, 0.44);
 }
 
 .ambient-background[data-mode="blur"] .ambient-wallpaper-image {
@@ -3605,7 +3609,7 @@ kbd {
 .btn-accent-save,
 .btn-test-chime {
   background: var(--accent-primary);
-  color: #111421;
+  color: var(--focus-accent-ink);
 }
 
 .control-btn.primary:hover,
@@ -3638,7 +3642,7 @@ kbd {
   isolation: isolate;
   border-radius: 999px;
   background: transparent;
-  color: #111421;
+  color: var(--focus-accent-ink);
   box-shadow: none;
 }
 
@@ -4276,4 +4280,139 @@ html[data-zen-mode="true"] .timer-panel {
   html[data-zen-mode="true"] .daily-focus-progress {
     transition: none;
   }
+}
+
+.modal-overlay {
+  padding: 14px;
+  background: color-mix(in srgb, var(--modal-backdrop) 52%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.modal-card {
+  width: min(480px, 100%);
+  height: calc(100dvh - 28px);
+  max-height: calc(100dvh - 28px);
+  padding: clamp(20px, 4vw, 28px);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 14%, transparent);
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--bg-surface-elevated) 78%, transparent);
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(28px) saturate(1.2);
+  -webkit-backdrop-filter: blur(28px) saturate(1.2);
+}
+
+.modal-card .modal-close-btn {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
+}
+
+.modal-card .number-input-wrapper {
+  border-color: color-mix(in srgb, var(--text-primary) 14%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+}
+
+.modal-card .slider {
+  border-radius: 999px;
+}
+
+.modal-card .btn-test-chime,
+.modal-card .btn-ghost,
+.modal-card .btn-accent-save {
+  border-radius: 999px;
+}
+
+.backdrop-settings-panel {
+  width: min(336px, calc(100vw - 32px));
+  max-height: min(72dvh, 560px);
+  padding: 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 14%, transparent);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--bg-surface-elevated) 76%, transparent);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(26px) saturate(1.2);
+  -webkit-backdrop-filter: blur(26px) saturate(1.2);
+}
+
+.backdrop-settings-panel,
+.modal-card,
+.stats-modal {
+  scrollbar-color: color-mix(in srgb, var(--text-primary) 28%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+.backdrop-settings-panel::-webkit-scrollbar,
+.modal-card::-webkit-scrollbar,
+.stats-modal::-webkit-scrollbar {
+  width: 7px;
+}
+
+.backdrop-settings-panel::-webkit-scrollbar-track,
+.modal-card::-webkit-scrollbar-track,
+.stats-modal::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.backdrop-settings-panel::-webkit-scrollbar-thumb,
+.modal-card::-webkit-scrollbar-thumb,
+.stats-modal::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-primary) 28%, transparent);
+  background-clip: padding-box;
+}
+
+html[data-theme="light"] .modal-overlay {
+  background: rgba(15, 23, 42, 0.26);
+}
+
+html[data-theme="light"] .tasks-drawer-overlay {
+  background: rgba(15, 23, 42, 0.26);
+}
+
+.backdrop-mode-option {
+  padding: 10px 12px;
+  border-color: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--text-primary) 3%, transparent);
+}
+
+.backdrop-mode-option:hover,
+.backdrop-mode-option.active {
+  border-color: color-mix(in srgb, var(--accent-primary) 58%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
+}
+
+.wallpaper-library-grid {
+  max-height: none;
+  overflow: visible;
+}
+
+.wallpaper-choice {
+  padding: 6px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--text-primary) 3%, transparent);
+}
+
+.wallpaper-choice img {
+  border-radius: 10px;
+}
+
+.backdrop-persona-select,
+.backdrop-theme-toggle,
+.backdrop-image-input {
+  border-radius: 14px;
+}
+
+.backdrop-persona-select {
+  border-color: color-mix(in srgb, var(--text-primary) 12%, transparent);
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
 }

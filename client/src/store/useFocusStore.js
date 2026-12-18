@@ -14,6 +14,7 @@ import {
   loadTasks,
   loadTheme,
 } from '../config/storage.js';
+import { DEFAULT_WALLPAPER } from '../config/wallpapers.js';
 
 const DEFAULT_DAILY_GOAL = 120;
 const DEFAULT_BLUR_LEVEL = 20;
@@ -142,8 +143,8 @@ function createInitialState() {
     visualTheme: 'classic-noir',
     backdropMode: ['wallpaper', 'minimal', 'blur', 'custom'].includes(
       localStorage.getItem('focusflow_backdrop_mode'),
-    ) ? localStorage.getItem('focusflow_backdrop_mode') : 'minimal',
-    selectedWallpaper: null,
+    ) ? localStorage.getItem('focusflow_backdrop_mode') : 'wallpaper',
+    selectedWallpaper: DEFAULT_WALLPAPER,
     blurLevel: blurNeedsUpgrade
       ? DEFAULT_BLUR_LEVEL
       : Number.isFinite(savedBlur) ? Math.min(24, Math.max(0, savedBlur)) : DEFAULT_BLUR_LEVEL,
@@ -271,7 +272,7 @@ export const useFocusStore = create(persist((set) => ({
     stats: normalizeStats(persistedState?.stats),
     tasks: Array.isArray(persistedState?.tasks) ? persistedState.tasks : createStarterTasks(),
     customBackground: validBackground(persistedState?.customBackground),
-    selectedWallpaper: validWallpaper(persistedState?.selectedWallpaper),
+    selectedWallpaper: validWallpaper(persistedState?.selectedWallpaper) || DEFAULT_WALLPAPER,
   }),
   merge: (persistedState, currentState) => ({
     ...currentState,
@@ -279,7 +280,7 @@ export const useFocusStore = create(persist((set) => ({
     settings: { ...currentState.settings, ...persistedState?.settings },
     stats: normalizeStats(persistedState?.stats ?? currentState.stats),
     tasks: Array.isArray(persistedState?.tasks) ? persistedState.tasks : currentState.tasks,
-    selectedWallpaper: validWallpaper(persistedState?.selectedWallpaper),
+    selectedWallpaper: validWallpaper(persistedState?.selectedWallpaper) || currentState.selectedWallpaper,
     mixerVolumes: {
       ...currentState.mixerVolumes,
       ...persistedState?.mixerVolumes,
