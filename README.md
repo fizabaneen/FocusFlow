@@ -1,5 +1,20 @@
 # FocusFlow
 
+## Project overview
+
+### Problem
+
+Managing tasks and focus sessions across separate tools interrupts work.
+
+### Architecture
+
+A React and Vite client communicates with an Express API in an npm workspaces monorepo. Vercel routes API requests to a serverless function.
+
+### Impact
+
+Combines task management, configurable Pomodoro sessions and progress review in one workspace.
+
+
 FocusFlow is a Pomodoro timer and task manager for intentional work. It is an npm-workspaces monorepo with a React 19 + Vite client and an Express API, designed to deploy together on Vercel.
 
 ## Requirements
