@@ -17,10 +17,12 @@ export default function SettingsModal({
   isOpen,
   settings,
   soundEnabled,
+  showQuote,
   onApply,
   onClose,
   onSoundToggle,
   onTestChime,
+  onQuoteToggle,
 }) {
   const [draft, setDraft] = useState(() => getDraft(settings));
 
@@ -160,6 +162,17 @@ export default function SettingsModal({
                     checked={soundEnabled}
                     onChange={onSoundToggle}
                   />
+                  <span className="slider round" />
+                </label>
+              </div>
+
+              <div className="setting-row">
+                <div className="setting-label">
+                  <span className="label-primary">Motivational quote</span>
+                  <span className="label-desc">Show a gentle reminder beneath the timer</span>
+                </div>
+                <label className="switch" aria-label="Motivational quote">
+                  <input type="checkbox" checked={showQuote} onChange={onQuoteToggle} />
                   <span className="slider round" />
                 </label>
               </div>

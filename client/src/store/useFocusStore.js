@@ -32,6 +32,8 @@ function emptyStats() {
   return {
     date: getDateKey(),
     sessionsCompleted: 0,
+    shortBreaksCompleted: 0,
+    longBreaksCompleted: 0,
     totalFocusMinutes: 0,
     currentStreak: 0,
     lastFocusDate: null,
@@ -82,6 +84,8 @@ function normalizeStats(stats) {
   return {
     ...todayStats,
     sessionsCompleted: Math.max(0, Number(todayStats.sessionsCompleted) || 0),
+    shortBreaksCompleted: Math.max(0, Number(todayStats.shortBreaksCompleted) || 0),
+    longBreaksCompleted: Math.max(0, Number(todayStats.longBreaksCompleted) || 0),
     totalFocusMinutes: Math.max(0, Number(todayStats.totalFocusMinutes) || 0),
     currentStreak: [getDateKey(), getYesterdayKey()].includes(lastFocusDate)
       ? Math.max(0, Number(current.currentStreak) || 0)
@@ -140,6 +144,8 @@ function createInitialState() {
     soundEnabled: loadSoundEnabled(),
     activeTaskId: null,
     dailyGoalMinutes: DEFAULT_DAILY_GOAL,
+    showQuote: true,
+    showTimerRing: true,
     visualTheme: 'classic-noir',
     backdropMode: ['wallpaper', 'minimal', 'blur', 'custom'].includes(
       localStorage.getItem('focusflow_backdrop_mode'),
@@ -176,6 +182,8 @@ export const useFocusStore = create(persist((set) => ({
   setDailyGoalMinutes: (minutes) => set({
     dailyGoalMinutes: Math.min(1440, Math.max(15, Number(minutes) || DEFAULT_DAILY_GOAL)),
   }),
+  setShowQuote: (showQuote) => set({ showQuote: Boolean(showQuote) }),
+  setShowTimerRing: (showTimerRing) => set({ showTimerRing: Boolean(showTimerRing) }),
   setVisualTheme: (visualTheme) => set({ visualTheme }),
   setBackdropMode: (backdropMode) => set({ backdropMode }),
   setSelectedWallpaper: (selectedWallpaper) => set({
@@ -239,11 +247,21 @@ export const useFocusStore = create(persist((set) => ({
       tasks: task
         ? state.tasks.map((item) => (
           item.id === taskId
-            ? { ...item, pomodoroCount: (item.pomodoroCount || 0) + 1 }
+            ? {
+              ...item,
+              pomodoroCount: (item.pomodoroCount || 0) + 1,
+              focusMinutes: (Number(item.focusMinutes) || 0) + minutes,
+            }
             : item
         ))
         : state.tasks,
     };
+  }),
+  recordBreak: (mode) => set((state) => {
+    if (mode !== 'shortBreak' && mode !== 'longBreak') return {};
+    const stats = normalizeStats(state.stats);
+    const key = mode === 'shortBreak' ? 'shortBreaksCompleted' : 'longBreaksCompleted';
+    return { stats: { ...stats, [key]: stats[key] + 1 } };
   }),
 }), {
   name: 'focusflow-state',
@@ -258,6 +276,8 @@ export const useFocusStore = create(persist((set) => ({
     soundEnabled: state.soundEnabled,
     activeTaskId: state.activeTaskId,
     dailyGoalMinutes: state.dailyGoalMinutes,
+    showQuote: state.showQuote,
+    showTimerRing: state.showTimerRing,
     visualTheme: state.visualTheme,
     backdropMode: state.backdropMode,
     selectedWallpaper: state.selectedWallpaper,

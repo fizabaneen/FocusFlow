@@ -1,16 +1,74 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
-import { Layers, Moon, Sun } from 'lucide-react';
+import { Moon, Palette, Sun } from 'lucide-react';
 import { THEMES, VISUAL_THEMES } from '../../config/themes.js';
 
 const MODES = [
-  { value: 'wallpaper', label: 'Wallpaper + HUD' },
-  { value: 'minimal', label: 'Minimal Solid' },
-  { value: 'blur', label: 'Blur Level' },
-  { value: 'custom', label: 'Custom Image' },
+  { value: 'wallpaper', label: 'Scenes' },
+  { value: 'minimal', label: 'Minimal' },
+  { value: 'blur', label: 'Blur' },
+  { value: 'custom', label: 'My photos' },
 ];
 
 export const BACKDROP_MODES = MODES.map(({ value }) => value);
+const CUSTOM_BACKGROUNDS_DB = 'focusflow-backgrounds';
+const CUSTOM_BACKGROUNDS_STORE = 'photos';
+const MAX_CUSTOM_BACKGROUNDS = 8;
+
+function openBackgroundDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(CUSTOM_BACKGROUNDS_DB, 1);
+    request.onupgradeneeded = () => {
+      request.result.createObjectStore(CUSTOM_BACKGROUNDS_STORE, { keyPath: 'id' });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(new Error('Could not open local background storage.'));
+  });
+}
+
+async function loadCustomBackgrounds() {
+  const database = await openBackgroundDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(CUSTOM_BACKGROUNDS_STORE, 'readonly');
+    const request = transaction.objectStore(CUSTOM_BACKGROUNDS_STORE).getAll();
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(new Error('Could not load your saved backgrounds.'));
+    transaction.oncomplete = () => database.close();
+    transaction.onerror = () => database.close();
+  });
+}
+
+async function saveCustomBackground(background) {
+  const database = await openBackgroundDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(CUSTOM_BACKGROUNDS_STORE, 'readwrite');
+    transaction.objectStore(CUSTOM_BACKGROUNDS_STORE).put(background);
+    transaction.oncomplete = () => {
+      database.close();
+      resolve();
+    };
+    transaction.onerror = () => {
+      database.close();
+      reject(new Error('Could not save your background locally.'));
+    };
+  });
+}
+
+async function deleteCustomBackground(id) {
+  const database = await openBackgroundDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(CUSTOM_BACKGROUNDS_STORE, 'readwrite');
+    transaction.objectStore(CUSTOM_BACKGROUNDS_STORE).delete(id);
+    transaction.oncomplete = () => {
+      database.close();
+      resolve();
+    };
+    transaction.onerror = () => {
+      database.close();
+      reject(new Error('Could not remove your saved background.'));
+    };
+  });
+}
 
 function optimizeImage(file) {
   return new Promise((resolve, reject) => {
@@ -62,7 +120,19 @@ export default function BackdropControl({
   onError,
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [customBackgrounds, setCustomBackgrounds] = useState([]);
   const controlRef = useRef(null);
+  useEffect(() => {
+    let active = true;
+    loadCustomBackgrounds()
+      .then((backgrounds) => {
+        if (active) setCustomBackgrounds(backgrounds);
+      })
+      .catch((error) => onError(error.message));
+    return () => {
+      active = false;
+    };
+  }, [onError]);
   const wallpaperChoices = selectedWallpaper
     && !wallpapers.some((wallpaper) => wallpaper.id === selectedWallpaper.id)
     ? [selectedWallpaper, ...wallpapers]
@@ -87,20 +157,55 @@ export default function BackdropControl({
   }, [isOpen]);
 
   const handleImageChange = async (event) => {
-    const [file] = event.target.files || [];
+    const files = Array.from(event.target.files || []);
     event.target.value = '';
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      onError('Choose an image file to use as your backdrop.');
+    if (!files.length) return;
+    const availableSlots = Math.max(0, MAX_CUSTOM_BACKGROUNDS - customBackgrounds.length);
+    if (!availableSlots) {
+      onError(`You can save up to ${MAX_CUSTOM_BACKGROUNDS} custom backgrounds.`);
       return;
     }
-    if (file.size > 8_000_000) {
-      onError('Choose an image smaller than 8 MB.');
-      return;
+    if (files.length > availableSlots) {
+      onError(`Only ${availableSlots} more custom background${availableSlots === 1 ? '' : 's'} can be saved.`);
     }
-    try {
-      onCustomBackgroundChange(await optimizeImage(file));
+
+    const added = [];
+    for (const file of files.slice(0, availableSlots)) {
+      if (!file.type.startsWith('image/')) {
+        onError('Choose image files to use as your backdrop.');
+        continue;
+      }
+      if (file.size > 8_000_000) {
+        onError('Choose images smaller than 8 MB.');
+        continue;
+      }
+      try {
+        const background = {
+          id: window.crypto?.randomUUID?.() || `background-${Date.now()}-${Math.random()}`,
+          dataUrl: await optimizeImage(file),
+          name: file.name,
+        };
+        await saveCustomBackground(background);
+        added.push(background);
+      } catch (error) {
+        onError(error.message);
+      }
+    }
+    if (added.length) {
+      setCustomBackgrounds((current) => [...current, ...added]);
+      onCustomBackgroundChange(added[0].dataUrl);
       onModeChange('custom');
+    }
+  };
+
+  const removeCustomBackground = async (background) => {
+    try {
+      await deleteCustomBackground(background.id);
+      setCustomBackgrounds((current) => current.filter(({ id }) => id !== background.id));
+      if (customBackground === background.dataUrl) {
+        onCustomBackgroundChange('');
+        onModeChange('wallpaper');
+      }
     } catch (error) {
       onError(error.message);
     }
@@ -111,13 +216,13 @@ export default function BackdropControl({
       <button
         className="header-btn icon-only"
         type="button"
-        title="Backgrounds"
-        aria-label="Backgrounds"
+        title="Themes and backgrounds"
+        aria-label="Themes and backgrounds"
         aria-expanded={isOpen}
         aria-controls="backdrop-settings"
         onClick={() => setIsOpen((open) => !open)}
       >
-        <Layers size={18} />
+        <Palette size={18} />
       </button>
       <AnimatePresence>
         {isOpen && (
@@ -129,7 +234,7 @@ export default function BackdropControl({
           exit={{ opacity: 0, y: -4, scale: 0.98 }}
           transition={{ duration: 0.16, ease: 'easeOut' }}
         >
-          <p className="backdrop-settings-title">Backdrop</p>
+          <p className="backdrop-settings-title">Themes and backgrounds</p>
           <label className="backdrop-persona-label" htmlFor="visual-theme">
             <span>Visual theme</span>
             <select
@@ -208,26 +313,43 @@ export default function BackdropControl({
             onChange={(event) => onBlurLevelChange(Number(event.target.value))}
           />
           <label className="backdrop-persona-label" htmlFor="custom-backdrop-file">
-            <span>Local image <small>(saved on this device)</small></span>
+            <span>Upload photos <small>({customBackgrounds.length}/{MAX_CUSTOM_BACKGROUNDS} saved locally)</small></span>
             <input
               className="backdrop-image-input"
               id="custom-backdrop-file"
               type="file"
               accept="image/*"
+              multiple
               onChange={handleImageChange}
             />
           </label>
-          {customBackground && (
-            <button
-              className="backdrop-theme-toggle"
-              type="button"
-              onClick={() => {
-                onCustomBackgroundChange('');
-                onModeChange('minimal');
-              }}
-            >
-              <span>Remove custom image</span>
-            </button>
+          {customBackgrounds.length > 0 && (
+            <div className="custom-background-library" aria-label="Your saved backgrounds">
+              {customBackgrounds.map((background) => (
+                <div className="custom-background-choice" key={background.id}>
+                  <button
+                    type="button"
+                    aria-label={`Use ${background.name || 'custom background'}`}
+                    aria-pressed={customBackground === background.dataUrl && mode === 'custom'}
+                    onClick={() => {
+                      onCustomBackgroundChange(background.dataUrl);
+                      onModeChange('custom');
+                    }}
+                  >
+                    <img src={background.dataUrl} alt="" />
+                    <span>{background.name || 'My photo'}</span>
+                  </button>
+                  <button
+                    className="custom-background-remove"
+                    type="button"
+                    aria-label={`Remove ${background.name || 'custom background'}`}
+                    onClick={() => removeCustomBackground(background)}
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
           )}
         </motion.div>
         )}

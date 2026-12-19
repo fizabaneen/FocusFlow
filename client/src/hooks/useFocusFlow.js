@@ -30,6 +30,58 @@ function createTaskId() {
     || `task_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 }
 
+const TIMER_STORAGE_KEY = 'focusflow-active-timer';
+
+function readTimerSnapshot(defaultDuration) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TIMER_STORAGE_KEY) || 'null');
+    if (
+      !saved
+      || !TIMER_MODES.includes(saved.mode)
+      || !Number.isFinite(saved.totalDuration)
+      || saved.totalDuration <= 0
+      || !Number.isFinite(saved.remaining)
+    ) {
+      return {
+        mode: 'pomodoro',
+        totalDuration: defaultDuration,
+        remaining: defaultDuration,
+        running: false,
+        deadline: null,
+      };
+    }
+
+    const deadline = Number.isFinite(saved.deadline) ? saved.deadline : null;
+    const remaining = saved.running && deadline
+      ? Math.max(0, (deadline - Date.now()) / 1000)
+      : Math.max(0, saved.remaining);
+    return {
+      mode: saved.mode,
+      totalDuration: saved.totalDuration,
+      remaining,
+      running: Boolean(saved.running),
+      deadline: saved.running ? deadline : null,
+    };
+  } catch (error) {
+    console.warn('Unable to restore the saved FocusFlow timer:', error);
+    return {
+      mode: 'pomodoro',
+      totalDuration: defaultDuration,
+      remaining: defaultDuration,
+      running: false,
+      deadline: null,
+    };
+  }
+}
+
+function writeTimerSnapshot(snapshot) {
+  try {
+    localStorage.setItem(TIMER_STORAGE_KEY, JSON.stringify(snapshot));
+  } catch (error) {
+    console.warn('Unable to save the FocusFlow timer:', error);
+  }
+}
+
 export function useFocusFlow() {
   const settings = useFocusStore((state) => state.settings);
   const setSettings = useFocusStore((state) => state.setSettings);
@@ -46,11 +98,14 @@ export function useFocusFlow() {
   const setActiveTaskId = useFocusStore((state) => state.setActiveTaskId);
   const visualTheme = useFocusStore((state) => state.visualTheme);
   const recordPomodoro = useFocusStore((state) => state.recordPomodoro);
+  const recordBreak = useFocusStore((state) => state.recordBreak);
+  const dailyGoalMinutes = useFocusStore((state) => state.dailyGoalMinutes);
   const refreshDailyStats = useFocusStore((state) => state.refreshDailyStats);
-  const [mode, setMode] = useState('pomodoro');
-  const [totalDuration, setTotalDuration] = useState(() => getDuration('pomodoro', settings));
-  const [timeRemaining, setTimeRemaining] = useState(() => getDuration('pomodoro', settings));
-  const [isRunning, setIsRunning] = useState(false);
+  const [restoredTimer] = useState(() => readTimerSnapshot(getDuration('pomodoro', settings)));
+  const [mode, setMode] = useState(restoredTimer.mode);
+  const [totalDuration, setTotalDuration] = useState(restoredTimer.totalDuration);
+  const [timeRemaining, setTimeRemaining] = useState(restoredTimer.remaining);
+  const [isRunning, setIsRunning] = useState(restoredTimer.running);
   const [focusCompletionPulse, setFocusCompletionPulse] = useState(0);
   const [filter, setFilter] = useState('all');
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -59,6 +114,7 @@ export function useFocusFlow() {
   const audio = useAudioEngine(soundEnabled);
   const completeSessionRef = useRef(null);
   const timeRemainingRef = useRef(timeRemaining);
+  const timerDeadlineRef = useRef(restoredTimer.deadline);
 
   useEffect(() => {
     timeRemainingRef.current = timeRemaining;
@@ -78,11 +134,20 @@ export function useFocusFlow() {
   const switchMode = useCallback((nextMode, autoStart = false) => {
     if (!TIMER_MODES.includes(nextMode)) return;
     const duration = getDuration(nextMode, settings);
+    timeRemainingRef.current = duration;
+    timerDeadlineRef.current = autoStart ? Date.now() + duration * 1000 : null;
     setIsRunning(false);
     setMode(nextMode);
     setTotalDuration(duration);
     setTimeRemaining(duration);
     if (autoStart) setIsRunning(true);
+    writeTimerSnapshot({
+      mode: nextMode,
+      totalDuration: duration,
+      remaining: duration,
+      running: autoStart,
+      deadline: timerDeadlineRef.current,
+    });
   }, [settings]);
 
   const handleSessionComplete = useCallback(() => {
@@ -92,6 +157,12 @@ export function useFocusFlow() {
     if (mode === 'pomodoro') {
       setFocusCompletionPulse((current) => current + 1);
       recordPomodoro(settings.pomodoro, activeTaskId);
+      if (
+        stats.totalFocusMinutes < dailyGoalMinutes
+        && stats.totalFocusMinutes + settings.pomodoro >= dailyGoalMinutes
+      ) {
+        notify('Daily focus goal reached. Beautiful work!');
+      }
 
       notify('Pomodoro session completed! Time for a breath');
       const nextMode = (stats.sessionsCompleted + 1) % 4 === 0 ? 'longBreak' : 'shortBreak';
@@ -99,22 +170,46 @@ export function useFocusFlow() {
       return;
     }
 
+    recordBreak(mode);
     notify('Break is over! Ready to return to flow?');
     switchMode('pomodoro', settings.autoStartPomodoros);
-  }, [activeTaskId, audio, burst, mode, notify, recordPomodoro, settings, stats, switchMode]);
+  }, [
+    activeTaskId,
+    audio,
+    burst,
+    dailyGoalMinutes,
+    mode,
+    notify,
+    recordBreak,
+    recordPomodoro,
+    settings,
+    stats,
+    switchMode,
+  ]);
 
   completeSessionRef.current = handleSessionComplete;
 
   useEffect(() => {
     if (!isRunning) return undefined;
-    let lastTick = Date.now();
+    if (!timerDeadlineRef.current) {
+      timerDeadlineRef.current = Date.now() + timeRemainingRef.current * 1000;
+    }
+    let lastSave = Date.now();
     const interval = window.setInterval(() => {
       const now = Date.now();
-      const elapsedSeconds = (now - lastTick) / 1000;
-      lastTick = now;
-      const nextRemaining = timeRemainingRef.current - elapsedSeconds;
-      timeRemainingRef.current = Math.max(0, nextRemaining);
+      const nextRemaining = Math.max(0, (timerDeadlineRef.current - now) / 1000);
+      timeRemainingRef.current = nextRemaining;
       setTimeRemaining(timeRemainingRef.current);
+      if (now - lastSave >= 1000) {
+        writeTimerSnapshot({
+          mode,
+          totalDuration,
+          remaining: nextRemaining,
+          running: true,
+          deadline: timerDeadlineRef.current,
+        });
+        lastSave = now;
+      }
       if (nextRemaining <= 0) {
         window.clearInterval(interval);
         setIsRunning(false);
@@ -122,16 +217,38 @@ export function useFocusFlow() {
       }
     }, 250);
     return () => window.clearInterval(interval);
-  }, [isRunning]);
+  }, [isRunning, mode, totalDuration]);
 
   const startTimer = useCallback(() => {
     if (isRunning) return;
     audio.getContext();
     audio.playTick();
+    timerDeadlineRef.current = Date.now() + timeRemainingRef.current * 1000;
     setIsRunning(true);
-  }, [audio, isRunning]);
+    writeTimerSnapshot({
+      mode,
+      totalDuration,
+      remaining: timeRemainingRef.current,
+      running: true,
+      deadline: timerDeadlineRef.current,
+    });
+  }, [audio, isRunning, mode, totalDuration]);
 
-  const pauseTimer = useCallback(() => setIsRunning(false), []);
+  const pauseTimer = useCallback(() => {
+    if (timerDeadlineRef.current) {
+      timeRemainingRef.current = Math.max(0, (timerDeadlineRef.current - Date.now()) / 1000);
+      setTimeRemaining(timeRemainingRef.current);
+    }
+    timerDeadlineRef.current = null;
+    setIsRunning(false);
+    writeTimerSnapshot({
+      mode,
+      totalDuration,
+      remaining: timeRemainingRef.current,
+      running: false,
+      deadline: null,
+    });
+  }, [mode, totalDuration]);
 
   const toggleTimer = useCallback((currentlyRunning = isRunning) => {
     if (currentlyRunning) pauseTimer();
@@ -141,9 +258,18 @@ export function useFocusFlow() {
   const resetTimer = useCallback(() => {
     setIsRunning(false);
     audio.playTick();
+    timerDeadlineRef.current = null;
+    timeRemainingRef.current = totalDuration;
     setTimeRemaining(totalDuration);
+    writeTimerSnapshot({
+      mode,
+      totalDuration,
+      remaining: totalDuration,
+      running: false,
+      deadline: null,
+    });
     notify('Timer reset');
-  }, [audio, notify, totalDuration]);
+  }, [audio, mode, notify, totalDuration]);
 
   const skipTimer = useCallback(() => {
     const nextMode = mode === 'pomodoro'
@@ -221,8 +347,11 @@ export function useFocusFlow() {
     setSettings({ [settingKey]: durationMinutes });
     if (!isRunning) {
       const duration = durationMinutes * 60;
+      timeRemainingRef.current = duration;
+      timerDeadlineRef.current = null;
       setTotalDuration(duration);
       setTimeRemaining(duration);
+      writeTimerSnapshot({ mode, totalDuration: duration, remaining: duration, running: false, deadline: null });
     }
     notify(`Timer set to ${durationMinutes} minutes`);
   }, [isRunning, mode, notify, setSettings, settings]);
@@ -309,8 +438,11 @@ export function useFocusFlow() {
     setSettings(nextSettings);
     if (!isRunning) {
       const duration = getDuration(mode, nextSettings);
+      timeRemainingRef.current = duration;
+      timerDeadlineRef.current = null;
       setTotalDuration(duration);
       setTimeRemaining(duration);
+      writeTimerSnapshot({ mode, totalDuration: duration, remaining: duration, running: false, deadline: null });
     }
     setSettingsOpen(false);
     notify('Settings saved successfully');
@@ -325,6 +457,11 @@ export function useFocusFlow() {
   }, [audio, notify]);
 
   const taskInFocus = tasks.find((task) => task.id === activeTaskId) || null;
+  const sessionCounts = {
+    pomodoro: stats.sessionsCompleted,
+    shortBreak: stats.shortBreaksCompleted || 0,
+    longBreak: stats.longBreaksCompleted || 0,
+  };
 
   return {
     activeTaskId,
@@ -350,6 +487,7 @@ export function useFocusFlow() {
     setCurrentDuration,
     setActiveFocusTask,
     settings,
+    sessionCounts,
     settingsOpen,
     skipTimer,
     soundEnabled,

@@ -6,13 +6,12 @@ export default function AppLayout({
   backdropMode,
   blurLevel,
   customBackground,
-  visualTheme,
   wallpapers,
   selectedWallpaper,
   onSelectWallpaper,
-  isTimerRunning,
   header,
   footer,
+  landing,
   children,
   toasts,
   onDismissToast,
@@ -24,17 +23,16 @@ export default function AppLayout({
         mode={backdropMode}
         blurLevel={blurLevel}
         customBackground={customBackground}
-        visualTheme={visualTheme}
         wallpapers={wallpapers}
         selectedWallpaper={selectedWallpaper}
         onSelectWallpaper={onSelectWallpaper}
-        isTimerRunning={isTimerRunning}
       />
-      <div className="app-wrapper mx-auto w-full">
+      <div className="app-wrapper mx-auto w-full" id="top">
         {header}
         <main className="dashboard-grid pb-12">{children}</main>
         {footer}
       </div>
+      {landing}
       <ToastViewport toasts={toasts} onDismiss={onDismissToast} />
     </>
   );

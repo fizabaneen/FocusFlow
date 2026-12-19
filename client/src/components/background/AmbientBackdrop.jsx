@@ -121,7 +121,12 @@ export default function AmbientBackdrop({
 
   return (
     <>
-      <div className="ambient-background" data-mode={mode} aria-hidden="true">
+      <div
+        className="ambient-background"
+        data-mode={mode}
+        data-winter-scene={mode === 'wallpaper' && currentWallpaper?.id === DEFAULT_WALLPAPER.id}
+        aria-hidden="true"
+      >
         <AnimatePresence initial={false}>
           {mode !== 'minimal' && currentWallpaper && (
             <motion.img

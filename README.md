@@ -110,7 +110,7 @@ Shortcuts are disabled while typing in an input, select, or text area.
 
 ## Deploy to Vercel
 
-Import the repository into Vercel and use the repository root as the project root. The root `vercel.json` installs workspace dependencies, builds `@focusflow/client`, publishes `client/dist`, routes `/api/*` to the Express serverless function, and rewrites other paths to the SPA entrypoint.
+Import the repository into Vercel and use the repository root as the project root. Vercel installs the workspace dependencies from the root. The root `vercel.json` runs `npm run build` (which builds `@focusflow/client`), publishes `client/dist`, routes `/api/*` to the Express serverless function, and rewrites other paths to the SPA entrypoint. Requests under `/assets/` are never rewritten, so a stale cached `index.html` pointing at an old hashed file gets a real 404 instead of HTML served as JavaScript; hashed assets are cached for a year.
 
 Set `PEXELS_API_KEY` in Vercel project environment variables if you want live Pexels wallpapers; it is optional. Do not set `VITE_API_BASE_URL` for the combined deployment: production requests use the same-origin relative `/api/wallpapers` path. For local development, the client `.env.example` points to `http://localhost:5000`.
 
@@ -119,6 +119,6 @@ Set `PEXELS_API_KEY` in Vercel project environment variables if you want live Pe
 - [Murtaza Ali Khan](https://github.com/murtazakhanpro) - Lead Software Engineer & AI/ML Engineer
 - [Fiza Baneen Khan](https://www.fizabaneen.com) - Software Developer
 
- License
+## License
 
 FocusFlow is available under the [MIT License](./LICENSE).

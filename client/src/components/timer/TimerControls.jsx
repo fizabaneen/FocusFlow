@@ -1,13 +1,13 @@
-import { Pause, PictureInPicture, Play, RotateCcw, SkipForward } from 'lucide-react';
+import { Pause, PictureInPicture, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 export default function TimerControls({
+  audioControl,
   isRunning,
   mode,
+  tasksControl,
   timeText,
   onToggle,
-  onReset,
-  onSkip,
 }) {
   const pipWindowRef = useRef(null);
   const pipTimerRef = useRef(null);
@@ -97,7 +97,8 @@ export default function TimerControls({
   };
 
   return (
-    <div className="timer-controls">
+    <div className="timer-controls winter-control-dock" role="group" aria-label="Timer controls">
+      {audioControl}
       <button
         className="control-btn primary"
         type="button"
@@ -118,25 +119,7 @@ export default function TimerControls({
       >
         <PictureInPicture size={18} aria-hidden="true" />
       </button>
-      <button
-        className="control-btn secondary reset-icon-btn"
-        type="button"
-        title="Reset Session (R)"
-        aria-label="Reset Timer"
-        onClick={onReset}
-      >
-        <RotateCcw size={18} strokeWidth={2.2} />
-      </button>
-      <button
-        className="control-btn secondary skip-btn"
-        type="button"
-        title="Skip Session (S)"
-        aria-label="Skip to next session"
-        onClick={onSkip}
-      >
-        <SkipForward size={20} strokeWidth={2.2} />
-        <span>Skip</span>
-      </button>
+      {tasksControl}
     </div>
   );
 }
