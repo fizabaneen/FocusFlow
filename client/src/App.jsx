@@ -2,11 +2,12 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import SoundMixer from './components/audio/SoundMixer.jsx';
 import BrandHeader from './components/brand/BrandHeader.jsx';
 import AppLayout from './components/layout/AppLayout.jsx';
+import FocusEditorial from './components/layout/FocusEditorial.jsx';
 import SettingsModal from './components/layout/SettingsModal.jsx';
+import WinterMascot from './components/layout/WinterMascot.jsx';
 import TasksDrawer from './components/tasks/TasksDrawer.jsx';
 import TasksPanel from './components/tasks/TasksPanel.jsx';
 import TimerPanel from './components/timer/TimerPanel.jsx';
-import { getDateKey } from './config/constants.js';
 import { useFocusFlow } from './hooks/useFocusFlow.js';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts.js';
 import { useWallpapers } from './hooks/useWallpapers.js';
@@ -32,6 +33,10 @@ export default function App() {
   const setCustomBackground = useFocusStore((state) => state.setCustomBackground);
   const dailyGoalMinutes = useFocusStore((state) => state.dailyGoalMinutes);
   const setDailyGoalMinutes = useFocusStore((state) => state.setDailyGoalMinutes);
+  const showQuote = useFocusStore((state) => state.showQuote);
+  const setShowQuote = useFocusStore((state) => state.setShowQuote);
+  const showTimerRing = useFocusStore((state) => state.showTimerRing);
+  const setShowTimerRing = useFocusStore((state) => state.setShowTimerRing);
   const mixerVolumes = useFocusStore((state) => state.mixerVolumes);
   const setMixerVolume = useFocusStore((state) => state.setMixerVolume);
   const wallpapers = useWallpapers(flow.persona);
@@ -44,17 +49,42 @@ export default function App() {
   const openStats = useCallback(() => setStatsOpen(true), []);
   const closeStats = useCallback(() => setStatsOpen(false), []);
   const exitZen = useCallback(() => setZenMode(false), []);
-  const toggleZen = useCallback(() => setZenMode((enabled) => !enabled), []);
   const selectFocusTask = useCallback((taskId) => {
     flow.setActiveFocusTask(taskId);
     closeTasksDrawer();
   }, [closeTasksDrawer, flow.setActiveFocusTask]);
   const activeTaskCount = flow.tasks.filter((task) => !task.completed).length;
-  const dailyFocusMinutes = (
-    (flow.stats.date === getDateKey() ? flow.stats.totalFocusMinutes : 0)
-    + (flow.mode === 'pomodoro'
-      ? Math.max(0, flow.totalDuration - flow.timeRemaining) / 60
-      : 0)
+  const currentStreak = flow.stats.currentStreak || 0;
+  const audioControl = (
+    <SoundMixer
+      volumes={mixerVolumes}
+      onVolumeChange={setMixerVolume}
+      onError={flow.notify}
+    />
+  );
+  const tasksControl = (
+    <TasksDrawer
+      isOpen={tasksDrawerOpen}
+      activeTaskCount={activeTaskCount}
+      inputRef={taskInputRef}
+      onOpen={openTasksDrawer}
+      onClose={closeTasksDrawer}
+    >
+      <TasksPanel
+        activeTaskId={flow.activeTaskId}
+        filter={flow.filter}
+        inputRef={taskInputRef}
+        tasks={flow.tasks}
+        onAddTask={flow.addTask}
+        onChangeFilter={flow.changeFilter}
+        onClearCompleted={flow.clearCompletedTasks}
+        onComplete={flow.toggleTaskCompletion}
+        onDelete={flow.deleteTask}
+        onFocus={selectFocusTask}
+        onMove={flow.moveTask}
+        onMoveTo={flow.moveTaskTo}
+      />
+    </TasksDrawer>
   );
 
   useEffect(() => {
@@ -84,11 +114,10 @@ export default function App() {
         backdropMode={backdropMode}
         blurLevel={blurLevel}
         customBackground={customBackground}
-        visualTheme={visualTheme}
         wallpapers={wallpapers}
         selectedWallpaper={selectedWallpaper}
         onSelectWallpaper={setSelectedWallpaper}
-        isTimerRunning={flow.isRunning && flow.mode === 'pomodoro'}
+        landing={<FocusEditorial />}
         header={(
           <BrandHeader
             backdropMode={backdropMode}
@@ -99,7 +128,7 @@ export default function App() {
             persona={flow.persona}
             theme={flow.theme}
             visualTheme={visualTheme}
-            zenMode={zenMode}
+            currentStreak={currentStreak}
             onBackdropModeChange={setBackdropMode}
             onBlurLevelChange={setBlurLevel}
             onCustomBackgroundChange={setCustomBackground}
@@ -108,7 +137,6 @@ export default function App() {
             onPersonaChange={flow.changePersona}
             onOpenSettings={flow.openSettings}
             onThemeToggle={flow.toggleTheme}
-            onToggleZen={toggleZen}
             onVisualThemeChange={setVisualTheme}
             onError={flow.notify}
           />
@@ -121,57 +149,33 @@ export default function App() {
           focusCompletionPulse={flow.focusCompletionPulse}
           isRunning={flow.isRunning}
           mode={flow.mode}
+          sessionCounts={flow.sessionCounts}
           settings={flow.settings}
           timeRemaining={flow.timeRemaining}
           totalDuration={flow.totalDuration}
-          dailyFocusMinutes={dailyFocusMinutes}
-          dailyGoalMinutes={dailyGoalMinutes}
+          audioControl={audioControl}
+          tasksControl={tasksControl}
+          showQuote={showQuote}
           onModeChange={flow.changeMode}
-          onReset={flow.resetTimer}
           onSetDuration={flow.setCurrentDuration}
-          onSkip={flow.skipTimer}
           onTimerToggle={flow.toggleTimer}
         />
       </AppLayout>
 
-      <div className="focus-bottom-dock">
-        <SoundMixer
-          volumes={mixerVolumes}
-          onVolumeChange={setMixerVolume}
-          onError={flow.notify}
-        />
-        <TasksDrawer
-          isOpen={tasksDrawerOpen}
-          activeTaskCount={activeTaskCount}
-          inputRef={taskInputRef}
-          onOpen={openTasksDrawer}
-          onClose={closeTasksDrawer}
-        >
-          <TasksPanel
-            activeTaskId={flow.activeTaskId}
-            filter={flow.filter}
-            inputRef={taskInputRef}
-            tasks={flow.tasks}
-            onAddTask={flow.addTask}
-            onChangeFilter={flow.changeFilter}
-            onClearCompleted={flow.clearCompletedTasks}
-            onComplete={flow.toggleTaskCompletion}
-            onDelete={flow.deleteTask}
-            onFocus={selectFocusTask}
-            onMove={flow.moveTask}
-            onMoveTo={flow.moveTaskTo}
-          />
-        </TasksDrawer>
-      </div>
+      <WinterMascot />
 
       <SettingsModal
         isOpen={flow.settingsOpen}
         settings={flow.settings}
         soundEnabled={flow.soundEnabled}
+        showQuote={showQuote}
+        showTimerRing={showTimerRing}
         onApply={flow.applySettings}
         onClose={flow.closeSettings}
         onSoundToggle={flow.toggleSound}
         onTestChime={flow.testChime}
+        onQuoteToggle={(event) => setShowQuote(event.target.checked)}
+        onTimerRingToggle={(event) => setShowTimerRing(event.target.checked)}
       />
       {statsOpen && (
         <Suspense fallback={null}>

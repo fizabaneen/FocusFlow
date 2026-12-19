@@ -154,7 +154,7 @@ export default function SoundMixer({ volumes, onVolumeChange, onError }) {
         onClick={() => setIsOpen((open) => !open)}
       >
         <Music2 size={17} aria-hidden="true" />
-        <span>Ambient Music</span>
+        <span>Music</span>
       </button>
 
       <AnimatePresence>

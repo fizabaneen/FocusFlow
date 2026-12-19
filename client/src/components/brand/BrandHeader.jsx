@@ -1,4 +1,4 @@
-import { BarChart3, Eye, EyeOff, Settings } from 'lucide-react';
+import { Flame, MessageCircle, Settings, Trophy } from 'lucide-react';
 import BackdropControl from '../background/BackdropControl.jsx';
 import FocusFlowLogo from './FocusFlowLogo.jsx';
 
@@ -11,7 +11,7 @@ export default function BrandHeader({
   persona,
   theme,
   visualTheme,
-  zenMode,
+  currentStreak,
   onBackdropModeChange,
   onBlurLevelChange,
   onCustomBackgroundChange,
@@ -20,25 +20,34 @@ export default function BrandHeader({
   onPersonaChange,
   onOpenSettings,
   onThemeToggle,
-  onToggleZen,
   onVisualThemeChange,
   onError,
 }) {
   return (
-    <header className="app-header">
-      <FocusFlowLogo />
-
-      <nav className="header-actions" aria-label="FocusFlow tools">
+    <>
+      <header className="app-header">
+        <FocusFlowLogo />
+      </header>
+      <nav className="winter-sidebar" aria-label="FocusFlow tools">
         <button
-          className="header-btn icon-only"
+          className="winter-sidebar-button"
           type="button"
-          title="Stats and streaks"
-          aria-label="Open stats and streaks"
+          title="Achievements and focus stats"
+          aria-label="Open achievements and focus stats"
           onClick={onOpenStats}
         >
-          <BarChart3 size={18} aria-hidden="true" />
+          <Trophy size={20} aria-hidden="true" />
         </button>
-
+        <button
+          className="winter-sidebar-button winter-sidebar-streak"
+          type="button"
+          title={`${currentStreak} day focus streak`}
+          aria-label={`${currentStreak} day focus streak; open stats`}
+          onClick={onOpenStats}
+        >
+          <Flame size={20} aria-hidden="true" />
+          <span className="winter-streak-count" aria-hidden="true">{currentStreak}</span>
+        </button>
         <BackdropControl
           mode={backdropMode}
           blurLevel={blurLevel}
@@ -57,22 +66,8 @@ export default function BrandHeader({
           onVisualThemeChange={onVisualThemeChange}
           onError={onError}
         />
-
         <button
-          className="header-btn icon-only"
-          type="button"
-          title={zenMode ? 'Exit Zen mode' : 'Enter Zen mode'}
-          aria-label={zenMode ? 'Exit Zen mode' : 'Enter Zen mode'}
-          aria-pressed={zenMode}
-          onClick={onToggleZen}
-        >
-          {zenMode
-            ? <Eye size={18} aria-hidden="true" />
-            : <EyeOff size={18} aria-hidden="true" />}
-        </button>
-
-        <button
-          className="header-btn icon-only"
+          className="winter-sidebar-button"
           type="button"
           title="Timer settings"
           aria-label="Timer settings"
@@ -80,7 +75,16 @@ export default function BrandHeader({
         >
           <Settings size={18} aria-hidden="true" />
         </button>
+        <button
+          className="winter-sidebar-button winter-community-button"
+          type="button"
+          title="Community invite coming soon"
+          aria-label="Discord community invite not configured"
+          disabled
+        >
+          <MessageCircle size={19} aria-hidden="true" />
+        </button>
       </nav>
-    </header>
+    </>
   );
 }

@@ -13,7 +13,7 @@ const MODE_DOT_CLASSES = {
   longBreak: 'long-break-dot',
 };
 
-export default function TimerModeTabs({ mode, settings, onChange }) {
+export default function TimerModeTabs({ mode, settings, sessionCounts, onChange }) {
   return (
     <div className="timer-mode-tabs" role="tablist" aria-label="Timer mode">
       {TIMER_MODES.map((timerMode) => (
@@ -22,6 +22,7 @@ export default function TimerModeTabs({ mode, settings, onChange }) {
           data-mode={timerMode}
           role="tab"
           aria-selected={mode === timerMode}
+          aria-label={`${MODE_LABELS[timerMode]}, ${sessionCounts[timerMode]} completed, ${settings[timerMode]} minutes`}
           id={`tab-${timerMode}`}
           type="button"
           key={timerMode}
@@ -37,9 +38,7 @@ export default function TimerModeTabs({ mode, settings, onChange }) {
           )}
           <span className={`tab-dot ${MODE_DOT_CLASSES[timerMode]}`} />
           <span>{MODE_LABELS[timerMode]}</span>
-          <span className="mode-duration-badge">
-            {settings[timerMode]}m
-          </span>
+          <span className="mode-duration-badge">{sessionCounts[timerMode]}</span>
         </motion.button>
       ))}
     </div>
