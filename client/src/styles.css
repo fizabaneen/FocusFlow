@@ -438,6 +438,26 @@ kbd { display: inline-block; min-width: 28px; border-radius: 7px; background: va
 .shortcuts dt { width: 64px; }
 .empty-state { text-align: center; margin-top: 28px; }
 .empty-state svg { margin: 0 auto 12px; }
+.official-player {
+  position: fixed;
+  z-index: 3;
+  right: clamp(14px, 3.5vw, 72px);
+  bottom: 100px;
+  width: min(300px, calc(100vw - 28px));
+  padding: 8px;
+  border: 1px solid var(--stroke);
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: 0 16px 44px #07092455;
+}
+@media (max-width: 1180px) {
+  .official-player { position: static; justify-self: center; }
+}
+.official-player header { display: flex; align-items: center; justify-content: space-between; padding: 0 0 6px 8px; }
+.official-player p { display: grid; font-size: 13px; line-height: 1.4; }
+.official-player strong { font-weight: 600; }
+.official-player span { color: var(--muted); font-size: 12px; }
+.official-player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border-radius: 12px; }
 .toast-container {
   position: fixed;
   z-index: 4;

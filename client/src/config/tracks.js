@@ -10,6 +10,12 @@ export const TRACKS = [
   { id: 'brownNoise', group: 'Ambience', label: 'Brown noise', detail: 'Low, steady hush', volume: 0.18 },
 ];
 
+export const ODYSSEY_SIRENS = {
+  videoId: '2_-XPMYQmXc',
+  title: 'Sirens (The Odyssey)',
+  credit: 'Ludwig Göransson · YouTube',
+};
+
 export const TRACK_GROUPS = ['Music', 'Ambience'];
 export const DEFAULT_VOLUMES = Object.fromEntries(TRACKS.map(({ id, volume }) => [id, volume]));
 

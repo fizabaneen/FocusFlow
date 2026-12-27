@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { MountainSnow } from 'lucide-react';
+import OfficialPlayer from './components/audio/OfficialPlayer.jsx';
 import SoundMixer from './components/audio/SoundMixer.jsx';
 import AmbientBackdrop from './components/background/AmbientBackdrop.jsx';
 import BackdropControl from './components/background/BackdropControl.jsx';
@@ -24,6 +25,7 @@ export default function App() {
   const scene = currentScene(store);
   const taskInputRef = useRef(null);
   const [modal, open] = useState(null);
+  const [officialOpen, setOfficialOpen] = useState(false);
   const [zen, setZen] = useState(false);
   const [tone, setTone] = useState('dark');
   const close = () => open(null);
@@ -65,6 +67,8 @@ export default function App() {
             volumes={store.mixerVolumes}
             onVolumeChange={store.setMixerVolume}
             onError={flow.notify}
+            officialOpen={officialOpen}
+            onToggleOfficial={() => setOfficialOpen((active) => !active)}
             isOpen={modal === 'mixer'}
             onOpen={() => open('mixer')}
             onClose={close}
@@ -78,6 +82,9 @@ export default function App() {
             {sessionsCompleted} session{sessionsCompleted === 1 ? '' : 's'} today
           </button>
         </footer>
+        <AnimatePresence>
+          {officialOpen && <OfficialPlayer key="official" onClose={() => setOfficialOpen(false)} />}
+        </AnimatePresence>
         {!modal && <ToastViewport />}
         <AnimatePresence>
           {modal === 'tasks' && (

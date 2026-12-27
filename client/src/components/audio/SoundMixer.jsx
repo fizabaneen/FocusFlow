@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { useSoundscapes } from '../../hooks/useSoundscapes.js';
 import ExternalStream from './ExternalStream.jsx';
-import { Pause, Play, SlidersHorizontal, Volume2 } from 'lucide-react';
-import { TRACK_GROUPS, trackForScene, TRACKS } from '../../config/tracks.js';
+import { Pause, Play, SlidersHorizontal, Volume2, X } from 'lucide-react';
+import { ODYSSEY_SIRENS, TRACK_GROUPS, trackForScene, TRACKS } from '../../config/tracks.js';
 import Modal from '../layout/Modal.jsx';
 import IconSwap from '../motion/IconSwap.jsx';
 import VolumeSlider from '../motion/VolumeSlider.jsx';
 
 export default function SoundMixer(props) {
-  const { scene, mode, isRunning, volumes, onVolumeChange, isOpen, onOpen, onClose } = props;
+  const { scene, mode, isRunning, volumes, onVolumeChange, isOpen, onOpen, onClose, officialOpen, onToggleOfficial } = props;
   const [streamPlaying, setStreamPlaying] = useState(false);
   const music = trackForScene(scene);
-  const { playing, toggle, error } = useSoundscapes({ ...props, sceneTrack: music.id, streamPlaying });
+  const { playing, toggle, error } = useSoundscapes({ ...props, sceneTrack: music.id, streamPlaying, officialOpen });
 
   function playButton(track) {
     const active = playing.includes(track.id);
@@ -34,7 +34,7 @@ export default function SoundMixer(props) {
         <strong>{music.label}</strong>
         <span>{music.detail}</span>
       </button>
-      <span className="equalizer" data-playing={playing.length > 0 || streamPlaying} aria-hidden="true">
+      <span className="equalizer" data-playing={playing.length > 0 || streamPlaying || officialOpen} aria-hidden="true">
         <i /><i /><i /><i />
       </span>
       <Volume2 size={17} aria-hidden="true" />
@@ -61,6 +61,20 @@ export default function SoundMixer(props) {
             ))}
           </section>
         ))}
+        <section className="track-group">
+          <h3>From YouTube</h3>
+          <div className="track" data-playing={officialOpen}>
+            <button className="icon play-track" aria-pressed={officialOpen}
+              aria-label={`${officialOpen ? 'Close' : 'Play'} ${ODYSSEY_SIRENS.title}`} onClick={onToggleOfficial}>
+              <IconSwap id={officialOpen ? 'close' : 'play'}>
+                {officialOpen ? <X size={16} /> : <Play size={16} fill="currentColor" />}
+              </IconSwap>
+            </button>
+            <div className="track-info">
+              <strong>{ODYSSEY_SIRENS.title}</strong><span>{ODYSSEY_SIRENS.credit}</span>
+            </div>
+          </div>
+        </section>
         <ExternalStream mode={mode} isRunning={isRunning} isOpen={isOpen}
           playing={streamPlaying} setPlaying={setStreamPlaying} />
         {isOpen && error && <p role="alert">{error}</p>}

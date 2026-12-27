@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createMixer } from '../components/audio/soundscapes.js';
 
-export function useSoundscapes({ isRunning, mode, autoMusic, sceneTrack, volumes, onError, streamPlaying }) {
+export function useSoundscapes({ isRunning, mode, autoMusic, sceneTrack, volumes, onError, streamPlaying, officialOpen }) {
   const [playing, setPlaying] = useState([]);
   const [error, setError] = useState('');
   const mixer = useRef(null);
@@ -20,13 +20,17 @@ export function useSoundscapes({ isRunning, mode, autoMusic, sceneTrack, volumes
     const enteringBreak = before.mode === 'pomodoro' && mode !== 'pomodoro';
     if (enteringBreak) return;
     if (isRunning && (!before.isRunning || before.mode !== mode)) {
-      const defaults = autoMusic && !streamPlaying && mode === 'pomodoro' ? [sceneTrack] : [];
-      const selected = resume.current ?? defaults;
+      const defaults = autoMusic && !streamPlaying && !officialOpen && mode === 'pomodoro' ? [sceneTrack] : [];
+      const selected = officialOpen ? [] : resume.current ?? defaults;
       setPlaying((active) => active.length ? active : selected);
     } else if (!isRunning && (before.isRunning || before.mode !== mode)) {
       setPlaying([]);
     }
-  }, [autoMusic, isRunning, mode, sceneTrack, streamPlaying]);
+  }, [autoMusic, isRunning, mode, officialOpen, sceneTrack, streamPlaying]);
+
+  useEffect(() => {
+    if (officialOpen) setPlaying([]);
+  }, [officialOpen]);
 
   useEffect(() => {
     const before = priorTrack.current;
