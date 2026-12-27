@@ -5,12 +5,13 @@ export function useAudioEngine(enabled) {
 
   const getContext = useCallback(() => {
     if (!contextRef.current) {
+      if (navigator.userActivation?.hasBeenActive === false) return null;
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return null;
       contextRef.current = new AudioContextClass();
     }
     if (contextRef.current.state === 'suspended') {
-      void contextRef.current.resume();
+      contextRef.current.resume().catch(() => console.warn('Chime playback was blocked.'));
     }
     return contextRef.current;
   }, []);
@@ -38,8 +39,8 @@ export function useAudioEngine(enabled) {
     }
   }, [enabled, getContext]);
 
-  const playBellChime = useCallback(() => {
-    if (!enabled) return;
+  const playBellChime = useCallback((preview = false) => {
+    if (!enabled && !preview) return;
     try {
       const context = getContext();
       if (!context) return;
