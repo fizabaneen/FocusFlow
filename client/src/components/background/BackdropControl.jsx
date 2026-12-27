@@ -1,16 +1,9 @@
-import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
-import { Moon, Palette, Sun } from 'lucide-react';
-import { THEMES, VISUAL_THEMES } from '../../config/themes.js';
+import { useEffect, useState } from 'react';
+import { Check, Trash2, Upload } from 'lucide-react';
+import { currentScene, SCENES } from '../../config/wallpapers.js';
+import { useFocusStore } from '../../store/useFocusStore.js';
+import Modal from '../layout/Modal.jsx';
 
-const MODES = [
-  { value: 'wallpaper', label: 'Scenes' },
-  { value: 'minimal', label: 'Minimal' },
-  { value: 'blur', label: 'Blur' },
-  { value: 'custom', label: 'My photos' },
-];
-
-export const BACKDROP_MODES = MODES.map(({ value }) => value);
 const CUSTOM_BACKGROUNDS_DB = 'focusflow-backgrounds';
 const CUSTOM_BACKGROUNDS_STORE = 'photos';
 const MAX_CUSTOM_BACKGROUNDS = 8;
@@ -101,27 +94,18 @@ function optimizeImage(file) {
   });
 }
 
-export default function BackdropControl({
-  mode,
-  blurLevel,
-  persona,
-  theme,
-  visualTheme,
-  customBackground,
-  wallpapers,
-  selectedWallpaper,
-  onModeChange,
-  onBlurLevelChange,
-  onPersonaChange,
-  onThemeToggle,
-  onVisualThemeChange,
-  onCustomBackgroundChange,
-  onSelectWallpaper,
-  onError,
-}) {
-  const [isOpen, setIsOpen] = useState(false);
+export default function BackdropControl({ onClose }) {
+  const store = useFocusStore();
+  const {
+    customBackground, setCustomBackground: onCustomBackgroundChange,
+    setBackdropMode: onModeChange, setSelectedWallpaper, blurLevel, setBlurLevel,
+  } = store;
+  const activeScene = currentScene(store);
+  const [error, onError] = useState('');
+  const [url, setUrl] = useState('');
+  const [loading, setLoading] = useState(false);
   const [customBackgrounds, setCustomBackgrounds] = useState([]);
-  const controlRef = useRef(null);
+
   useEffect(() => {
     let active = true;
     loadCustomBackgrounds()
@@ -133,30 +117,37 @@ export default function BackdropControl({
       active = false;
     };
   }, [onError]);
-  const wallpaperChoices = selectedWallpaper
-    && !wallpapers.some((wallpaper) => wallpaper.id === selectedWallpaper.id)
-    ? [selectedWallpaper, ...wallpapers]
-    : wallpapers;
 
-  useEffect(() => {
-    if (!isOpen) return undefined;
+  function select(scene) {
+    onError('');
+    setSelectedWallpaper(scene);
+    onModeChange('wallpaper');
+  }
 
-    const closeOnOutsideClick = (event) => {
-      if (!controlRef.current?.contains(event.target)) setIsOpen(false);
-    };
-    const closeOnEscape = (event) => {
-      if (event.key === 'Escape') setIsOpen(false);
-    };
-
-    document.addEventListener('pointerdown', closeOnOutsideClick);
-    document.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.removeEventListener('pointerdown', closeOnOutsideClick);
-      document.removeEventListener('keydown', closeOnEscape);
-    };
-  }, [isOpen]);
+  async function applyUrl(event) {
+    event.preventDefault();
+    onError('');
+    if (!/^https:\/\//i.test(url.trim())) {
+      onError('Enter an HTTPS image URL.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const image = new Image();
+      image.referrerPolicy = 'no-referrer';
+      image.src = new URL(url).href;
+      await image.decode();
+      select({ id: 'remote', url: image.src, alt: 'Custom wallpaper' });
+      setUrl('');
+    } catch {
+      onError('Unable to load that image. Check the URL or upload a photo.');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   const handleImageChange = async (event) => {
+    onError('');
     const files = Array.from(event.target.files || []);
     event.target.value = '';
     if (!files.length) return;
@@ -212,148 +203,43 @@ export default function BackdropControl({
   };
 
   return (
-    <div className="backdrop-control" ref={controlRef}>
-      <button
-        className="header-btn icon-only"
-        type="button"
-        title="Themes and backgrounds"
-        aria-label="Themes and backgrounds"
-        aria-expanded={isOpen}
-        aria-controls="backdrop-settings"
-        onClick={() => setIsOpen((open) => !open)}
-      >
-        <Palette size={18} />
-      </button>
-      <AnimatePresence>
-        {isOpen && (
-        <motion.div
-          className="backdrop-settings-panel"
-          id="backdrop-settings"
-          initial={{ opacity: 0, y: -6, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -4, scale: 0.98 }}
-          transition={{ duration: 0.16, ease: 'easeOut' }}
-        >
-          <p className="backdrop-settings-title">Themes and backgrounds</p>
-          <label className="backdrop-persona-label" htmlFor="visual-theme">
-            <span>Visual theme</span>
-            <select
-              className="backdrop-persona-select"
-              id="visual-theme"
-              value={visualTheme}
-              onChange={(event) => onVisualThemeChange(event.target.value)}
-            >
-              {VISUAL_THEMES.map(({ value, label }) => (
-                <option value={value} key={value}>{label}</option>
-              ))}
-            </select>
-          </label>
-          <div className="backdrop-mode-options" role="group" aria-label="Backdrop mode">
-            {MODES.map((option) => (
-              <button
-                className={`backdrop-mode-option ${mode === option.value ? 'active' : ''}`}
-                type="button"
-                key={option.value}
-                aria-pressed={mode === option.value}
-                onClick={() => onModeChange(option.value)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-          {wallpaperChoices.length > 0 && (
-            <section className="wallpaper-library" aria-label="Wallpaper library">
-              <p className="wallpaper-library-title">Choose a wallpaper</p>
-              <div className="wallpaper-library-grid">
-                {wallpaperChoices.map((wallpaper) => (
-                  <button
-                    className={`wallpaper-choice ${selectedWallpaper?.id === wallpaper.id ? 'active' : ''}`}
-                    type="button"
-                    key={wallpaper.id}
-                    aria-label={`Use ${wallpaper.alt || wallpaper.id} wallpaper`}
-                    aria-pressed={selectedWallpaper?.id === wallpaper.id}
-                    onClick={() => onSelectWallpaper(wallpaper)}
-                  >
-                    <img src={wallpaper.url} alt="" loading="lazy" />
-                    <span>{wallpaper.alt || wallpaper.id}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-          <label className="backdrop-persona-label" htmlFor="backdrop-persona">
-            <span>Focus style</span>
-            <select
-              className="backdrop-persona-select"
-              id="backdrop-persona"
-              value={persona}
-              onChange={(event) => onPersonaChange(event.target.value)}
-            >
-              {THEMES.map(({ value, label }) => (
-                <option value={value} key={value}>{label}</option>
-              ))}
-            </select>
-          </label>
-          <button className="backdrop-theme-toggle" type="button" onClick={onThemeToggle}>
-            {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
-            <span>Switch to {theme === 'dark' ? 'light' : 'dark'} theme</span>
+    <Modal title="Wallpapers" onClose={onClose} className="gallery">
+      <div className="scenes">
+        {SCENES.map((scene) => (
+          <button key={scene.id} style={{ background: scene.background }} disabled={loading}
+            aria-pressed={activeScene.id === scene.id} onClick={() => select(scene)}>
+            {scene.url && <img src={scene.url} alt="" />}
+            <span>{scene.alt}{activeScene.id === scene.id && <Check size={17} />}</span>
           </button>
-          <label className="backdrop-blur-label" htmlFor="backdrop-blur-level">
-            <span>Blur level</span>
-            <output htmlFor="backdrop-blur-level">{blurLevel}px</output>
-          </label>
-          <input
-            className="range-slider backdrop-blur-slider"
-            id="backdrop-blur-level"
-            type="range"
-            min="0"
-            max="24"
-            step="1"
-            value={blurLevel}
-            onChange={(event) => onBlurLevelChange(Number(event.target.value))}
-          />
-          <label className="backdrop-persona-label" htmlFor="custom-backdrop-file">
-            <span>Upload photos <small>({customBackgrounds.length}/{MAX_CUSTOM_BACKGROUNDS} saved locally)</small></span>
-            <input
-              className="backdrop-image-input"
-              id="custom-backdrop-file"
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={handleImageChange}
-            />
-          </label>
-          {customBackgrounds.length > 0 && (
-            <div className="custom-background-library" aria-label="Your saved backgrounds">
-              {customBackgrounds.map((background) => (
-                <div className="custom-background-choice" key={background.id}>
-                  <button
-                    type="button"
-                    aria-label={`Use ${background.name || 'custom background'}`}
-                    aria-pressed={customBackground === background.dataUrl && mode === 'custom'}
-                    onClick={() => {
-                      onCustomBackgroundChange(background.dataUrl);
-                      onModeChange('custom');
-                    }}
-                  >
-                    <img src={background.dataUrl} alt="" />
-                    <span>{background.name || 'My photo'}</span>
-                  </button>
-                  <button
-                    className="custom-background-remove"
-                    type="button"
-                    aria-label={`Remove ${background.name || 'custom background'}`}
-                    onClick={() => removeCustomBackground(background)}
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+        ))}
+      </div>
+      <label className="setting-row">Wallpaper blur
+        <input type="range" min="0" max="24" value={blurLevel} onChange={(event) => setBlurLevel(event.target.value)} />
+        <output>{blurLevel}px</output>
+      </label>
+      <h3>Custom wallpaper</h3>
+      <form className="url-row" onSubmit={applyUrl}>
+        <input required type="url" placeholder="https://…" aria-label="Image URL" value={url}
+          onChange={(event) => { setUrl(event.target.value); onError(''); }} />
+        <button disabled={loading} className="primary">{loading ? 'Loading…' : 'Apply'}</button>
+      </form>
+      <label className="soft upload"><Upload size={16} />Upload photos
+        <input type="file" accept="image/*" multiple onChange={handleImageChange} disabled={loading} />
+      </label>
+      {error && <p role="alert">{error}</p>}
+      <div className="photos">
+        {customBackgrounds.map((photo) => (
+          <div key={photo.id}>
+            <button aria-pressed={activeScene.url === photo.dataUrl}
+              onClick={() => { onCustomBackgroundChange(photo.dataUrl); onModeChange('custom'); }}>
+              <img src={photo.dataUrl} alt={photo.name} />
+            </button>
+            <button className="icon" aria-label={`Remove ${photo.name}`} onClick={() => removeCustomBackground(photo)}>
+              <Trash2 size={15} />
+            </button>
+          </div>
+        ))}
+      </div>
+    </Modal>
   );
 }

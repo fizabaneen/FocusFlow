@@ -1,193 +1,104 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { MountainSnow } from 'lucide-react';
 import SoundMixer from './components/audio/SoundMixer.jsx';
+import AmbientBackdrop from './components/background/AmbientBackdrop.jsx';
+import BackdropControl from './components/background/BackdropControl.jsx';
 import BrandHeader from './components/brand/BrandHeader.jsx';
-import AppLayout from './components/layout/AppLayout.jsx';
-import FocusEditorial from './components/layout/FocusEditorial.jsx';
+import Modal from './components/layout/Modal.jsx';
 import SettingsModal from './components/layout/SettingsModal.jsx';
-import WinterMascot from './components/layout/WinterMascot.jsx';
-import TasksDrawer from './components/tasks/TasksDrawer.jsx';
+import ToastViewport from './components/layout/ToastViewport.jsx';
 import TasksPanel from './components/tasks/TasksPanel.jsx';
 import TimerPanel from './components/timer/TimerPanel.jsx';
 import { useFocusFlow } from './hooks/useFocusFlow.js';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts.js';
-import { useWallpapers } from './hooks/useWallpapers.js';
 import { useFocusStore } from './store/useFocusStore.js';
+import { currentScene } from './config/wallpapers.js';
 
 const StatsModal = lazy(() => import('./components/layout/StatsModal.jsx'));
 
 export default function App() {
   const flow = useFocusFlow();
+  const store = useFocusStore();
+  const scene = currentScene(store);
   const taskInputRef = useRef(null);
-  const [tasksDrawerOpen, setTasksDrawerOpen] = useState(false);
-  const [statsOpen, setStatsOpen] = useState(false);
-  const [zenMode, setZenMode] = useState(false);
-  const backdropMode = useFocusStore((state) => state.backdropMode);
-  const setBackdropMode = useFocusStore((state) => state.setBackdropMode);
-  const selectedWallpaper = useFocusStore((state) => state.selectedWallpaper);
-  const setSelectedWallpaper = useFocusStore((state) => state.setSelectedWallpaper);
-  const blurLevel = useFocusStore((state) => state.blurLevel);
-  const setBlurLevel = useFocusStore((state) => state.setBlurLevel);
-  const visualTheme = useFocusStore((state) => state.visualTheme);
-  const setVisualTheme = useFocusStore((state) => state.setVisualTheme);
-  const customBackground = useFocusStore((state) => state.customBackground);
-  const setCustomBackground = useFocusStore((state) => state.setCustomBackground);
-  const dailyGoalMinutes = useFocusStore((state) => state.dailyGoalMinutes);
-  const setDailyGoalMinutes = useFocusStore((state) => state.setDailyGoalMinutes);
-  const showQuote = useFocusStore((state) => state.showQuote);
-  const setShowQuote = useFocusStore((state) => state.setShowQuote);
-  const showTimerRing = useFocusStore((state) => state.showTimerRing);
-  const setShowTimerRing = useFocusStore((state) => state.setShowTimerRing);
-  const mixerVolumes = useFocusStore((state) => state.mixerVolumes);
-  const setMixerVolume = useFocusStore((state) => state.setMixerVolume);
-  const wallpapers = useWallpapers(flow.persona);
-  const selectWallpaper = useCallback((wallpaper) => {
-    setSelectedWallpaper(wallpaper);
-    setBackdropMode('wallpaper');
-  }, [setBackdropMode, setSelectedWallpaper]);
-  const openTasksDrawer = useCallback(() => setTasksDrawerOpen(true), []);
-  const closeTasksDrawer = useCallback(() => setTasksDrawerOpen(false), []);
-  const openStats = useCallback(() => setStatsOpen(true), []);
-  const closeStats = useCallback(() => setStatsOpen(false), []);
-  const exitZen = useCallback(() => setZenMode(false), []);
-  const selectFocusTask = useCallback((taskId) => {
-    flow.setActiveFocusTask(taskId);
-    closeTasksDrawer();
-  }, [closeTasksDrawer, flow.setActiveFocusTask]);
-  const activeTaskCount = flow.tasks.filter((task) => !task.completed).length;
-  const currentStreak = flow.stats.currentStreak || 0;
-  const audioControl = (
-    <SoundMixer
-      volumes={mixerVolumes}
-      onVolumeChange={setMixerVolume}
-      onError={flow.notify}
-    />
-  );
-  const tasksControl = (
-    <TasksDrawer
-      isOpen={tasksDrawerOpen}
-      activeTaskCount={activeTaskCount}
-      inputRef={taskInputRef}
-      onOpen={openTasksDrawer}
-      onClose={closeTasksDrawer}
-    >
-      <TasksPanel
-        activeTaskId={flow.activeTaskId}
-        filter={flow.filter}
-        inputRef={taskInputRef}
-        tasks={flow.tasks}
-        onAddTask={flow.addTask}
-        onChangeFilter={flow.changeFilter}
-        onClearCompleted={flow.clearCompletedTasks}
-        onComplete={flow.toggleTaskCompletion}
-        onDelete={flow.deleteTask}
-        onFocus={selectFocusTask}
-        onMove={flow.moveTask}
-        onMoveTo={flow.moveTaskTo}
-      />
-    </TasksDrawer>
-  );
+  const [modal, open] = useState(null);
+  const [zen, setZen] = useState(false);
+  const [tone, setTone] = useState('dark');
+  const close = () => open(null);
+  const toggleZen = useCallback(() => setZen((active) => !active), []);
 
+  useKeyboardShortcuts({ flow, modal, open, zen, toggleZen });
   useEffect(() => {
-    document.documentElement.dataset.zenMode = zenMode && flow.isRunning ? 'true' : 'false';
-    return () => {
-      delete document.documentElement.dataset.zenMode;
-    };
-  }, [flow.isRunning, zenMode]);
-
-  useKeyboardShortcuts({
-    isRunning: flow.isRunning,
-    onToggleTimer: flow.toggleTimer,
-    onReset: flow.resetTimer,
-    onSkip: flow.skipTimer,
-    onCloseSettings: flow.closeSettings,
-    onCloseTasks: closeTasksDrawer,
-    onCloseStats: closeStats,
-    onExitZen: exitZen,
-    onOpenTasks: openTasksDrawer,
-    taskInputRef,
-  });
+    if (flow.focusCompletionPulse) {
+      setZen(false);
+      open(null);
+    }
+  }, [flow.focusCompletionPulse]);
 
   return (
-    <>
-      <AppLayout
-        canvasRef={flow.canvasRef}
-        backdropMode={backdropMode}
-        blurLevel={blurLevel}
-        customBackground={customBackground}
-        wallpapers={wallpapers}
-        selectedWallpaper={selectedWallpaper}
-        onSelectWallpaper={setSelectedWallpaper}
-        landing={<FocusEditorial />}
-        header={(
-          <BrandHeader
-            backdropMode={backdropMode}
-            blurLevel={blurLevel}
-            customBackground={customBackground}
-            wallpapers={wallpapers}
-            selectedWallpaper={selectedWallpaper}
-            persona={flow.persona}
-            theme={flow.theme}
-            visualTheme={visualTheme}
-            currentStreak={currentStreak}
-            onBackdropModeChange={setBackdropMode}
-            onBlurLevelChange={setBlurLevel}
-            onCustomBackgroundChange={setCustomBackground}
-            onSelectWallpaper={selectWallpaper}
-            onOpenStats={openStats}
-            onPersonaChange={flow.changePersona}
-            onOpenSettings={flow.openSettings}
-            onThemeToggle={flow.toggleTheme}
-            onVisualThemeChange={setVisualTheme}
-            onError={flow.notify}
-          />
-        )}
-        toasts={flow.toasts}
-        onDismissToast={flow.dismissToast}
-      >
-        <TimerPanel
-          activeTask={flow.taskInFocus}
-          focusCompletionPulse={flow.focusCompletionPulse}
-          isRunning={flow.isRunning}
+    <div className="workspace" data-tone={tone} data-zen={zen}
+      onClickCapture={(event) => {
+        if (event.detail && !modal) event.target.closest('button')?.blur();
+      }}
+    >
+      <AmbientBackdrop scene={scene} setTone={setTone} blurLevel={store.blurLevel} onError={flow.notify} />
+      <canvas className="confetti" ref={flow.canvasRef} aria-hidden="true" />
+      <BrandHeader flow={flow} activeTask={flow.taskInFocus} zen={zen} onToggleZen={toggleZen} onOpen={open} />
+      <TimerPanel flow={flow} showQuote={store.showQuote} />
+      <footer className="dock">
+        <button className="scene-label" onClick={() => open('wallpapers')}>
+          <MountainSnow size={17} />{scene.alt}
+        </button>
+        <SoundMixer
           mode={flow.mode}
-          sessionCounts={flow.sessionCounts}
-          settings={flow.settings}
-          timeRemaining={flow.timeRemaining}
-          totalDuration={flow.totalDuration}
-          audioControl={audioControl}
-          tasksControl={tasksControl}
-          showQuote={showQuote}
-          onModeChange={flow.changeMode}
-          onSetDuration={flow.setCurrentDuration}
-          onTimerToggle={flow.toggleTimer}
+          isRunning={flow.isRunning}
+          autoMusic={flow.settings.autoMusic}
+          volumes={store.mixerVolumes}
+          onVolumeChange={store.setMixerVolume}
+          onError={flow.notify}
+          isOpen={modal === 'mixer'}
+          onOpen={() => open('mixer')}
+          onClose={close}
         />
-      </AppLayout>
-
-      <WinterMascot />
-
-      <SettingsModal
-        isOpen={flow.settingsOpen}
-        settings={flow.settings}
-        soundEnabled={flow.soundEnabled}
-        showQuote={showQuote}
-        showTimerRing={showTimerRing}
-        onApply={flow.applySettings}
-        onClose={flow.closeSettings}
-        onSoundToggle={flow.toggleSound}
-        onTestChime={flow.testChime}
-        onQuoteToggle={(event) => setShowQuote(event.target.checked)}
-        onTimerRingToggle={(event) => setShowTimerRing(event.target.checked)}
-      />
-      {statsOpen && (
-        <Suspense fallback={null}>
-          <StatsModal
-            isOpen={statsOpen}
-            stats={flow.stats}
-            dailyGoalMinutes={dailyGoalMinutes}
-            onClose={closeStats}
-            onDailyGoalChange={setDailyGoalMinutes}
+        <button className="session-count" onClick={() => open('stats')}>
+          <span className="session-dots" aria-hidden="true">
+            {[0, 1, 2, 3].map((index) => (
+              <i key={index} className={index < (flow.stats.sessionsCompleted % 4) ? 'filled' : ''} />
+            ))}
+          </span>
+          {flow.stats.sessionsCompleted} session{flow.stats.sessionsCompleted === 1 ? '' : 's'} today
+        </button>
+      </footer>
+      <ToastViewport toasts={flow.toasts} onDismiss={flow.dismissToast} />
+      {modal === 'tasks' && (
+        <Modal title="Tasks" className="tasks-drawer" initialFocus={taskInputRef} onClose={close}>
+          <TasksPanel
+            activeTaskId={flow.activeTaskId}
+            filter={flow.filter}
+            inputRef={taskInputRef}
+            tasks={flow.tasks}
+            onAddTask={flow.addTask}
+            onChangeFilter={flow.changeFilter}
+            onClearCompleted={flow.clearCompletedTasks}
+            onComplete={flow.toggleTaskCompletion}
+            onDelete={flow.deleteTask}
+            onFocus={(id) => { flow.setActiveFocusTask(id); close(); }}
+            onMove={flow.moveTask}
+            onMoveTo={flow.moveTaskTo}
           />
+        </Modal>
+      )}
+      {modal === 'settings' && (
+        <SettingsModal flow={flow} showQuote={store.showQuote} onQuoteChange={store.setShowQuote} onClose={close} />
+      )}
+      {modal === 'stats' && (
+        <Suspense fallback={<Modal title="Focus analytics" onClose={close}>Loading history…</Modal>}>
+          <StatsModal stats={flow.stats} dailyGoalMinutes={store.dailyGoalMinutes}
+            pendingCount={store.sessions.filter((session) => !session.synced).length}
+            onClose={close} onDailyGoalChange={store.setDailyGoalMinutes} />
         </Suspense>
       )}
-    </>
+      {modal === 'wallpapers' && <BackdropControl onClose={close} />}
+    </div>
   );
 }

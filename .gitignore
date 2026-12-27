@@ -17,3 +17,4 @@ coverage/
 .DS_Store
 Thumbs.db
 npm-debug.log*
+server/.sessions/

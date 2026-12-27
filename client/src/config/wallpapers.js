@@ -1,8 +1,21 @@
-export const DEFAULT_WALLPAPER = {
-  id: 'night-sky',
-  url: 'https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=1920&q=85',
-  alt: 'Night sky with a field of stars',
-};
+export const DEFAULT_WALLPAPER = { id: 'alpine', url: '/alpine-dusk.png', alt: 'Alpine Dusk' };
+
+export const SCENES = [
+  DEFAULT_WALLPAPER,
+  { id: 'study', url: '/night-study.png', alt: 'Midnight Study' },
+  { id: 'winter', url: '/winter-night-scene.svg', alt: 'Snow Village' },
+  { id: 'mist', background: 'linear-gradient(150deg, #c4ddec, #f5edf3 60%, #e3d2ee)', alt: 'Morning Mist', tone: 'light' },
+  { id: 'ripple', background: 'radial-gradient(ellipse at 20% 100%, #206671, #14344c 55%, #081626)', alt: 'Deep Water', tone: 'dark' },
+  { id: 'minimal', background: '#171824', alt: 'Graphite', tone: 'dark' },
+];
+
+export function currentScene(store) {
+  if (store.backdropMode === 'custom' && store.customBackground) {
+    return { id: 'upload', url: store.customBackground, alt: 'My photo' };
+  }
+  if (store.backdropMode === 'minimal') return SCENES.find(({ id }) => id === 'minimal');
+  return store.selectedWallpaper || DEFAULT_WALLPAPER;
+}
 
 export const FALLBACK_WALLPAPERS = [
   {

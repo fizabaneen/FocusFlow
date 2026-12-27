@@ -1,6 +1,7 @@
 import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sessionsRouter from '../routes/sessions.js';
 import wallpapersRouter from '../routes/wallpapers.js';
 
 const app = express();
@@ -21,15 +22,14 @@ app.use((_request, response, next) => {
   });
   next();
 });
-app.use(express.json({ limit: '1mb' }));
 
 app.use('/api', (request, response, next) => {
   const origin = request.get('origin');
   if (origin && developmentOrigins.has(origin)) {
     response.set('Access-Control-Allow-Origin', origin);
     response.set('Vary', 'Origin');
-    response.set('Access-Control-Allow-Methods', 'GET, OPTIONS');
-    response.set('Access-Control-Allow-Headers', 'Content-Type');
+    response.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    response.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   }
 
   if (request.method === 'OPTIONS') {
@@ -43,6 +43,7 @@ app.get('/api/health', (_request, response) => {
   response.json({ status: 'ok', service: 'focusflow-server' });
 });
 
+app.use('/api/sessions', express.json({ limit: '4kb' }), sessionsRouter);
 app.use('/api', wallpapersRouter);
 
 app.use('/api', (_request, response) => {
@@ -60,6 +61,9 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 app.use((error, _request, response, _next) => {
+  if (error.status >= 400 && error.status < 500) {
+    return response.status(error.status).json({ error: 'Invalid request body' });
+  }
   console.error(error);
   response.status(500).json({ error: 'Internal server error' });
 });

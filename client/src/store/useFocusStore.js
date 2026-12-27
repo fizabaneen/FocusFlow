@@ -1,12 +1,12 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import {
-  createStarterTasks,
   DEFAULT_SETTINGS,
   getDateKey,
   TASK_CATEGORIES,
 } from '../config/constants.js';
 import {
+  storage,
   loadPersona,
   loadSettings,
   loadSoundEnabled,
@@ -14,10 +14,10 @@ import {
   loadTasks,
   loadTheme,
 } from '../config/storage.js';
-import { DEFAULT_WALLPAPER } from '../config/wallpapers.js';
+import { DEFAULT_WALLPAPER, SCENES } from '../config/wallpapers.js';
 
 const DEFAULT_DAILY_GOAL = 120;
-const DEFAULT_BLUR_LEVEL = 20;
+const DEFAULT_BLUR_LEVEL = 0;
 const BLUR_PREFERENCE_VERSION = '2';
 const MAX_HISTORY_DAYS = 365;
 const MAX_BACKGROUND_LENGTH = 1_800_000;
@@ -104,6 +104,8 @@ function validBackground(value) {
 }
 
 function validWallpaper(value) {
+  const scene = SCENES.find((item) => item.id === value?.id);
+  if (scene) return scene;
   if (
     !value
     || typeof value.id !== 'string'
@@ -130,13 +132,14 @@ function omitLegacyTimerStyle(state) {
 }
 
 function createInitialState() {
-  const savedBlurValue = localStorage.getItem('focusflow_blur_level');
-  const savedBlurVersion = localStorage.getItem('focusflow_blur_level_version');
-  const savedBlur = Number(localStorage.getItem('focusflow_blur_level'));
+  const savedBlurValue = storage.getItem('focusflow_blur_level');
+  const savedBlurVersion = storage.getItem('focusflow_blur_level_version');
+  const savedBlur = Number(storage.getItem('focusflow_blur_level'));
   const blurNeedsUpgrade = savedBlurVersion !== BLUR_PREFERENCE_VERSION
     && (savedBlurValue === null || savedBlur === 14);
   return {
     tasks: loadTasks(),
+    sessions: [],
     stats: loadInitialStats(),
     settings: loadSettings(),
     theme: loadTheme(),
@@ -148,17 +151,18 @@ function createInitialState() {
     showTimerRing: true,
     visualTheme: 'classic-noir',
     backdropMode: ['wallpaper', 'minimal', 'blur', 'custom'].includes(
-      localStorage.getItem('focusflow_backdrop_mode'),
-    ) ? localStorage.getItem('focusflow_backdrop_mode') : 'wallpaper',
+      storage.getItem('focusflow_backdrop_mode'),
+    ) ? storage.getItem('focusflow_backdrop_mode') : 'wallpaper',
     selectedWallpaper: DEFAULT_WALLPAPER,
     blurLevel: blurNeedsUpgrade
       ? DEFAULT_BLUR_LEVEL
       : Number.isFinite(savedBlur) ? Math.min(24, Math.max(0, savedBlur)) : DEFAULT_BLUR_LEVEL,
     customBackground: '',
     mixerVolumes: {
+      deepFocus: 0.25,
       brownNoise: 0.18,
-      softRain: 0,
-      lofiBeats: 0,
+      softRain: 0.35,
+      lofiBeats: 0.45,
     },
   };
 }
@@ -204,13 +208,18 @@ export const useFocusStore = create(persist((set) => ({
   refreshDailyStats: () => set((state) => ({
     stats: normalizeStats(state.stats),
   })),
-  recordPomodoro: (minutes, taskId) => set((state) => {
-    const today = getDateKey();
+  markSynced: (id) => set((state) => ({
+    sessions: state.sessions.map((item) => item.id === id ? { ...item, synced: true } : item),
+  })),
+  recordPomodoro: (minutes, taskId, id, completedAt) => set((state) => {
+    if (state.sessions.some((session) => session.id === id)) return state;
+    const completed = new Date(completedAt);
+    const sessionDay = getDateKey(completed);
     const stats = normalizeStats(state.stats);
     const task = state.tasks.find((item) => item.id === taskId);
     const category = TASK_CATEGORIES.includes(task?.category) ? task.category : 'Other';
-    const existing = stats.history.find((entry) => entry.date === today) || {
-      date: today,
+    const existing = stats.history.find((entry) => entry.date === sessionDay) || {
+      date: sessionDay,
       minutes: 0,
       sessions: 0,
       categories: {},
@@ -225,23 +234,36 @@ export const useFocusStore = create(persist((set) => ({
       },
     };
     const history = [
-      ...stats.history.filter((entry) => entry.date !== today),
+      ...stats.history.filter((entry) => entry.date !== sessionDay),
       nextEntry,
-    ].slice(-MAX_HISTORY_DAYS);
-    const currentStreak = stats.lastFocusDate === today
-      ? stats.currentStreak
-      : stats.lastFocusDate === getYesterdayKey()
-        ? stats.currentStreak + 1
-        : 1;
+    ].sort((a, b) => a.date.localeCompare(b.date)).slice(-MAX_HISTORY_DAYS);
+    const lastFocusDate = history.at(-1).date;
+    const isToday = sessionDay === getDateKey();
+    const days = new Set(history.map((entry) => entry.date));
+    let currentStreak = 0;
+    if ([getDateKey(), getYesterdayKey()].includes(lastFocusDate)) {
+      const cursor = new Date(lastFocusDate + 'T12:00:00');
+      while (days.has(getDateKey(cursor))) {
+        currentStreak += 1;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      if (stats.lastFocusDate === lastFocusDate) currentStreak = Math.max(currentStreak, stats.currentStreak);
+      else if (isToday && stats.lastFocusDate === getYesterdayKey()) {
+        currentStreak = Math.max(currentStreak, stats.currentStreak + 1);
+      }
+    }
 
     return {
+      sessions: [
+        ...state.sessions.filter((item) => !item.synced || Date.parse(item.completedAt) > Date.now() - 365 * 86400000),
+        { id, minutes, completedAt, category, taskId, synced: false },
+      ],
       stats: {
         ...stats,
-        date: today,
-        sessionsCompleted: stats.sessionsCompleted + 1,
-        totalFocusMinutes: stats.totalFocusMinutes + minutes,
+        sessionsCompleted: stats.sessionsCompleted + (isToday ? 1 : 0),
+        totalFocusMinutes: stats.totalFocusMinutes + (isToday ? minutes : 0),
         currentStreak,
-        lastFocusDate: today,
+        lastFocusDate,
         history,
       },
       tasks: task
@@ -265,10 +287,11 @@ export const useFocusStore = create(persist((set) => ({
   }),
 }), {
   name: 'focusflow-state',
-  version: 1,
-  storage: createJSONStorage(() => localStorage),
+  version: 2,
+  storage: createJSONStorage(() => storage),
   partialize: (state) => ({
     tasks: state.tasks,
+    sessions: state.sessions,
     stats: state.stats,
     settings: state.settings,
     theme: state.theme,
@@ -285,20 +308,32 @@ export const useFocusStore = create(persist((set) => ({
     customBackground: state.customBackground,
     mixerVolumes: state.mixerVolumes,
   }),
-  migrate: (persistedState) => ({
-    ...createInitialState(),
-    ...omitLegacyTimerStyle(persistedState),
-    settings: { ...DEFAULT_SETTINGS, ...persistedState?.settings },
-    stats: normalizeStats(persistedState?.stats),
-    tasks: Array.isArray(persistedState?.tasks) ? persistedState.tasks : createStarterTasks(),
-    customBackground: validBackground(persistedState?.customBackground),
-    selectedWallpaper: validWallpaper(persistedState?.selectedWallpaper) || DEFAULT_WALLPAPER,
-  }),
+  migrate: (persistedState) => {
+    const previous = omitLegacyTimerStyle(persistedState);
+    const { pomodoro, shortBreak, longBreak } = previous.settings || {};
+    const legacyDefaults = pomodoro === 25 && shortBreak === 5 && longBreak === 15;
+    if (legacyDefaults) {
+      previous.settings = {
+        ...previous.settings,
+        pomodoro: DEFAULT_SETTINGS.pomodoro,
+        shortBreak: DEFAULT_SETTINGS.shortBreak,
+        longBreak: DEFAULT_SETTINGS.longBreak,
+      };
+    }
+    if (previous.selectedWallpaper?.id === 'night-sky') {
+      previous.selectedWallpaper = DEFAULT_WALLPAPER;
+      if (previous.blurLevel === 20) previous.blurLevel = DEFAULT_BLUR_LEVEL;
+    }
+    return previous;
+  },
   merge: (persistedState, currentState) => ({
     ...currentState,
     ...omitLegacyTimerStyle(persistedState),
     settings: { ...currentState.settings, ...persistedState?.settings },
     stats: normalizeStats(persistedState?.stats ?? currentState.stats),
+    sessions: Array.isArray(persistedState?.sessions)
+      ? persistedState.sessions.filter((item) => item?.id && item.completedAt && Number.isInteger(item.minutes))
+      : [],
     tasks: Array.isArray(persistedState?.tasks) ? persistedState.tasks : currentState.tasks,
     selectedWallpaper: validWallpaper(persistedState?.selectedWallpaper) || currentState.selectedWallpaper,
     mixerVolumes: {

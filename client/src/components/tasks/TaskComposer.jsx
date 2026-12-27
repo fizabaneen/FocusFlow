@@ -24,7 +24,8 @@ export default function TaskComposer({ inputRef, onAddTask }) {
         <input
           ref={inputRef}
           type="text"
-          placeholder="Add a new focus task... (Press Enter)"
+          aria-label="New focus task"
+          placeholder="Add a new focus task"
           autoComplete="off"
           maxLength={120}
           required

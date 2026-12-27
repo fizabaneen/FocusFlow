@@ -8,9 +8,12 @@ export const STORAGE_KEYS = {
 };
 
 export const DEFAULT_SETTINGS = {
-  pomodoro: 25,
-  shortBreak: 5,
-  longBreak: 15,
+  pomodoro: 50,
+  shortBreak: 10,
+  longBreak: 20,
+  autoMusic: true,
+  breakCues: 'off',
+  routine: 'reset',
   autoStartBreaks: false,
   autoStartPomodoros: false,
 };
@@ -35,7 +38,7 @@ export function formatTime(seconds) {
 }
 
 export function getModeTitle(mode) {
-  if (mode === 'shortBreak') return 'Short Break';
+  if (mode === 'shortBreak') return 'Guided Break';
   if (mode === 'longBreak') return 'Long Break';
   return 'Deep Focus';
 }

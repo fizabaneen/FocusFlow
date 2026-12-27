@@ -1,90 +1,38 @@
-import { Flame, MessageCircle, Settings, Trophy } from 'lucide-react';
-import BackdropControl from '../background/BackdropControl.jsx';
-import FocusFlowLogo from './FocusFlowLogo.jsx';
+import MiniTimer from '../timer/MiniTimer.jsx';
+import { ChartNoAxesColumn, ChevronDown, Image, ListTodo, Maximize, Minimize, Settings2 } from 'lucide-react';
 
-export default function BrandHeader({
-  backdropMode,
-  blurLevel,
-  customBackground,
-  wallpapers,
-  selectedWallpaper,
-  persona,
-  theme,
-  visualTheme,
-  currentStreak,
-  onBackdropModeChange,
-  onBlurLevelChange,
-  onCustomBackgroundChange,
-  onSelectWallpaper,
-  onOpenStats,
-  onPersonaChange,
-  onOpenSettings,
-  onThemeToggle,
-  onVisualThemeChange,
-  onError,
-}) {
+export default function BrandHeader({ flow, activeTask, zen, onToggleZen, onOpen }) {
   return (
-    <>
-      <header className="app-header">
-        <FocusFlowLogo />
-      </header>
-      <nav className="winter-sidebar" aria-label="FocusFlow tools">
-        <button
-          className="winter-sidebar-button"
-          type="button"
-          title="Achievements and focus stats"
-          aria-label="Open achievements and focus stats"
-          onClick={onOpenStats}
-        >
-          <Trophy size={20} aria-hidden="true" />
+    <header className="topbar">
+      <div className="wordmark">
+        <svg viewBox="0 0 40 36" fill="none" stroke="currentColor" strokeWidth="3.8" strokeLinecap="round" aria-hidden="true">
+          <path d="M3 24c6 0 10-15 17-15s9 15 17 15M10 28c5-2 7-10 10-10s5 8 10 10" />
+          <circle cx="30" cy="7" r="3" fill="currentColor" stroke="none" />
+        </svg>
+        FocusFlow
+      </div>
+      <button type="button" className="task-trigger glass" onClick={() => onOpen('tasks')}
+        aria-label={`Open tasks${activeTask ? ', focusing on ' + activeTask.title : ''}`}>
+        <ListTodo size={18} />
+        <span>{activeTask?.title || 'Select a task'}</span>
+        <ChevronDown size={15} />
+      </button>
+      <nav aria-label="Workspace tools">
+        <button className="icon glass" title="Focus analytics" aria-label="Focus analytics" onClick={() => onOpen('stats')}>
+          <ChartNoAxesColumn size={20} strokeWidth={2.5} />
         </button>
-        <button
-          className="winter-sidebar-button winter-sidebar-streak"
-          type="button"
-          title={`${currentStreak} day focus streak`}
-          aria-label={`${currentStreak} day focus streak; open stats`}
-          onClick={onOpenStats}
-        >
-          <Flame size={20} aria-hidden="true" />
-          <span className="winter-streak-count" aria-hidden="true">{currentStreak}</span>
+        <button className="icon glass" title="Wallpapers" aria-label="Wallpapers" onClick={() => onOpen('wallpapers')}>
+          <Image size={19} />
         </button>
-        <BackdropControl
-          mode={backdropMode}
-          blurLevel={blurLevel}
-          customBackground={customBackground}
-          wallpapers={wallpapers}
-          selectedWallpaper={selectedWallpaper}
-          persona={persona}
-          theme={theme}
-          visualTheme={visualTheme}
-          onModeChange={onBackdropModeChange}
-          onBlurLevelChange={onBlurLevelChange}
-          onCustomBackgroundChange={onCustomBackgroundChange}
-          onSelectWallpaper={onSelectWallpaper}
-          onPersonaChange={onPersonaChange}
-          onThemeToggle={onThemeToggle}
-          onVisualThemeChange={onVisualThemeChange}
-          onError={onError}
-        />
-        <button
-          className="winter-sidebar-button"
-          type="button"
-          title="Timer settings"
-          aria-label="Timer settings"
-          onClick={onOpenSettings}
-        >
-          <Settings size={18} aria-hidden="true" />
+        <button className="icon glass" title="Timer settings" aria-label="Timer settings" onClick={() => onOpen('settings')}>
+          <Settings2 size={20} />
         </button>
-        <button
-          className="winter-sidebar-button winter-community-button"
-          type="button"
-          title="Community invite coming soon"
-          aria-label="Discord community invite not configured"
-          disabled
-        >
-          <MessageCircle size={19} aria-hidden="true" />
+        <MiniTimer flow={flow} />
+        <button className="icon glass zen-toggle" title="Zen mode (Z)" aria-label={zen ? 'Exit Zen mode' : 'Enter Zen mode'}
+          aria-pressed={zen} onClick={onToggleZen}>
+          {zen ? <Minimize size={18} /> : <Maximize size={18} />}
         </button>
       </nav>
-    </>
+    </header>
   );
 }

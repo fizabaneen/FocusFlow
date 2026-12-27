@@ -1,62 +1,44 @@
-import TimerControls from './TimerControls.jsx';
-import TimerModeTabs from './TimerModeTabs.jsx';
-import TimerRing from './TimerRing.jsx';
+import { Coffee, Moon, Pause, Play, RotateCcw, Target } from 'lucide-react';
+import { formatTime } from '../../config/constants.js';
+import BreakGuide from './BreakGuide.jsx';
 
-export default function TimerPanel({
-  activeTask,
-  focusCompletionPulse,
-  isRunning,
-  mode,
-  sessionCounts,
-  settings,
-  timeRemaining,
-  totalDuration,
-  audioControl,
-  tasksControl,
-  showQuote,
-  onModeChange,
-  onSetDuration,
-  onTimerToggle,
-}) {
-  const progress = totalDuration > 0 ? timeRemaining / totalDuration : 0;
-  const timeText = `${String(Math.floor(timeRemaining / 60)).padStart(2, '0')}:${String(Math.floor(timeRemaining % 60)).padStart(2, '0')}`;
+const modes = [
+  ['pomodoro', 'Focus', Target],
+  ['shortBreak', 'Guided Break', Coffee],
+  ['longBreak', 'Long Break', Moon],
+];
 
+export default function TimerPanel({ flow, showQuote }) {
+  const { mode, isRunning, settings, totalDuration, timeRemaining } = flow;
+  const remaining = Math.ceil(timeRemaining);
+  const isBreak = mode !== 'pomodoro';
   return (
-    <section
-      className="panel timer-panel glass-card"
-      data-timer-style="ring"
-      aria-label="Pomodoro Timer Section"
-    >
-      <TimerModeTabs
-        mode={mode}
-        settings={settings}
-        sessionCounts={sessionCounts}
-        onChange={onModeChange}
-      />
-      <TimerRing
-        activeTask={activeTask}
-        focusCompletionPulse={focusCompletionPulse}
-        isRunning={isRunning}
-        mode={mode}
-        progress={progress}
-        totalDuration={totalDuration}
-        timeRemaining={timeRemaining}
-        timeText={timeText}
-        onSetDuration={onSetDuration}
-      />
-      {showQuote && (
-        <p className="timer-quote">
-          “The sun’s rays do not burn until brought to a focus.”
-        </p>
+    <main className={isBreak ? 'stage on-break' : 'stage'}>
+      <div className="modes glass" role="group" aria-label="Timer mode">
+        {modes.map(([key, label, Icon]) => (
+          <button key={key} aria-pressed={mode === key} onClick={() => flow.changeMode(key)}>
+            <Icon size={17} />
+            {label} <span>{settings[key]}m</span>
+          </button>
+        ))}
+      </div>
+      <div role="timer" aria-label="Time remaining" className={remaining >= 6000 ? 'digits extended' : 'digits'}>
+        {formatTime(remaining)}
+      </div>
+      <div className="timer-controls">
+        <button className="icon glass" aria-label="Reset timer" title="Reset timer (R)" onClick={flow.resetTimer}>
+          <RotateCcw size={21} />
+        </button>
+        <button className="start" title="Start or pause (Space)" onClick={() => flow.toggleTimer()}>
+          {isRunning ? <Pause size={21} fill="currentColor" /> : <Play size={21} fill="currentColor" />}
+          {isRunning ? 'Pause' : remaining < totalDuration ? 'Resume' : 'Start'}
+        </button>
+        <button className="icon glass" title="Add five minutes" aria-label="Add five minutes"
+          disabled={totalDuration + 300 > 180 * 60} onClick={flow.addFiveMinutes}>+5m</button>
+      </div>
+      {isBreak ? <BreakGuide key={flow.sessionId} flow={flow} /> : showQuote && (
+        <p className="quote">“One thing at a time, one moment at a time.”</p>
       )}
-      <TimerControls
-        audioControl={audioControl}
-        isRunning={isRunning}
-        mode={mode}
-        tasksControl={tasksControl}
-        timeText={timeText}
-        onToggle={() => onTimerToggle(isRunning)}
-      />
-    </section>
+    </main>
   );
 }

@@ -9,7 +9,6 @@ export default function TimerRing({
   mode,
   progress,
   totalDuration,
-  timeRemaining,
   timeText,
   onSetDuration,
 }) {
