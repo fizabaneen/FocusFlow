@@ -1,9 +1,11 @@
 import { X } from 'lucide-react';
 import { useLayoutEffect, useId, useRef } from 'react';
+import ToastViewport from './ToastViewport.jsx';
 
 export default function Modal({ title, onClose, children, initialFocus, className = '', open = true }) {
   const ref = useRef(null);
   const id = useId();
+  const pressedBackdrop = useRef(false);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -18,9 +20,14 @@ export default function Modal({ title, onClose, children, initialFocus, classNam
       ref={ref}
       className={`sheet ${className}`}
       aria-labelledby={id}
-      onCancel={onClose}
-      onClick={(event) => {
+      onCancel={(event) => {
         if (event.target === event.currentTarget) onClose();
+      }}
+      onPointerDown={(event) => {
+        pressedBackdrop.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => {
+        if (pressedBackdrop.current && event.target === event.currentTarget) onClose();
       }}
     >
       <div className="sheet-body">
@@ -32,6 +39,7 @@ export default function Modal({ title, onClose, children, initialFocus, classNam
         </header>
         {children}
       </div>
+      {open && <ToastViewport />}
     </dialog>
   );
 }

@@ -121,6 +121,7 @@ Shortcuts are disabled while typing in an input, select, or text area.
 | `S` | Skip to the next timer mode |
 | `/` | Focus the quick-task input |
 | `Z` | Toggle Zen mode |
+| `?` | Show keyboard shortcuts |
 | `Escape` | Close the current dialog or exit Zen mode |
 
 ## Deploy to Vercel

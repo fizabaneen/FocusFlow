@@ -6,6 +6,7 @@ import {
   TIMER_MODES,
 } from '../config/constants.js';
 import { storage, createId } from '../config/storage.js';
+import { restoreTasks } from '../config/tasks.js';
 import { useDeadline } from './useDeadline.js';
 import { useSessionSync } from './useSessionSync.js';
 import { applyThemeTokens, applyVisualTheme, getTheme, resolvePersona } from '../config/themes.js';
@@ -333,13 +334,24 @@ export function useFocusFlow() {
     }
   }, [activeTaskId, audio, burst, notify, setActiveTaskId, setTasks, tasks]);
 
+  const offerUndo = useCallback((message, removedIds) => {
+    const restoreActive = removedIds.has(activeTaskId);
+    notify(message, {
+      label: 'Undo',
+      run: () => {
+        setTasks((current) => restoreTasks(current, tasks, removedIds));
+        if (restoreActive && !useFocusStore.getState().activeTaskId) setActiveTaskId(activeTaskId);
+      },
+    });
+  }, [activeTaskId, notify, setActiveTaskId, setTasks, tasks]);
+
   const deleteTask = useCallback((taskId) => {
     const task = tasks.find((item) => item.id === taskId);
     if (!task) return;
     setTasks((current) => current.filter((item) => item.id !== taskId));
     if (activeTaskId === taskId) setActiveTaskId(null);
-    notify(`Deleted "${task.title}"`);
-  }, [activeTaskId, notify, setActiveTaskId, setTasks, tasks]);
+    offerUndo(`Deleted "${task.title}"`, new Set([taskId]));
+  }, [activeTaskId, offerUndo, setActiveTaskId, setTasks, tasks]);
 
   const setActiveFocusTask = useCallback((taskId) => {
     if (activeTaskId === taskId) {
@@ -352,17 +364,6 @@ export function useFocusFlow() {
     setActiveTaskId(taskId);
     notify(`Now focusing on: "${task.title}"`);
   }, [activeTaskId, notify, setActiveTaskId, tasks]);
-
-  const moveTask = useCallback((taskId, direction) => {
-    setTasks((current) => {
-      const index = current.findIndex((task) => task.id === taskId);
-      const nextIndex = index + direction;
-      if (index === -1 || nextIndex < 0 || nextIndex >= current.length) return current;
-      const reordered = [...current];
-      [reordered[index], reordered[nextIndex]] = [reordered[nextIndex], reordered[index]];
-      return reordered;
-    });
-  }, [setTasks]);
 
   const moveTaskTo = useCallback((taskId, targetTaskId) => {
     if (taskId === targetTaskId) return;
@@ -378,7 +379,8 @@ export function useFocusFlow() {
   }, [setTasks]);
 
   const clearCompletedTasks = useCallback(() => {
-    const completedCount = tasks.filter((task) => task.completed).length;
+    const completedIds = new Set(tasks.filter((task) => task.completed).map((task) => task.id));
+    const completedCount = completedIds.size;
     if (completedCount === 0) {
       notify('No completed tasks to clear');
       return;
@@ -388,8 +390,8 @@ export function useFocusFlow() {
     }
     setTasks((current) => current.filter((task) => !task.completed));
     audio.playTick();
-    notify(`Cleared ${completedCount} completed task${completedCount > 1 ? 's' : ''}`);
-  }, [activeTaskId, audio, notify, setActiveTaskId, setTasks, tasks]);
+    offerUndo(`Cleared ${completedCount} completed task${completedCount > 1 ? 's' : ''}`, completedIds);
+  }, [activeTaskId, audio, notify, offerUndo, setActiveTaskId, setTasks, tasks]);
 
   const changeFilter = useCallback((nextFilter) => {
     setFilter(nextFilter);
@@ -464,11 +466,11 @@ export function useFocusFlow() {
     clearCompletedTasks,
     deleteTask,
     dismissToast: dismiss,
+    endsAt: isRunning ? timerDeadlineRef.current : null,
     filter,
     focusCompletionPulse,
     isRunning,
     mode,
-    moveTask,
     moveTaskTo,
     notify,
     persona,

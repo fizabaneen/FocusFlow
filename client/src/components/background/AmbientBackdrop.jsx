@@ -34,7 +34,7 @@ export default function AmbientBackdrop({ scene, setTone, blurLevel, onError }) 
   return (
     <div className="backdrop" data-scene={scene.id} aria-hidden="true" style={{ background }}>
       {source && (
-        <img key={source} src={source} alt="" style={{ filter: `blur(${blurLevel}px)` }}
+        <img key={source} src={source} alt="" style={blurLevel ? { filter: `blur(${blurLevel}px)`, transform: `scale(${1 + blurLevel / 200})` } : undefined}
           referrerPolicy="no-referrer" onLoad={detectTone}
           onError={() => {
             setFailed(url);

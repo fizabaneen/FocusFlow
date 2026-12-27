@@ -8,9 +8,21 @@ const modes = [
   ['longBreak', 'Long Break', Moon],
 ];
 
+function sessionStatus({ mode, isRunning, endsAt, stats, timeRemaining, totalDuration }) {
+  const parts = [];
+  if (mode === 'pomodoro') parts.push(`Session ${(stats.sessionsCompleted % 4) + 1} of 4`);
+  if (isRunning && endsAt) {
+    parts.push('Ends at ' + new Date(endsAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
+  } else {
+    parts.push(Math.ceil(timeRemaining) < totalDuration ? 'Paused' : 'Ready');
+  }
+  return parts.join(' · ');
+}
+
 export default function TimerPanel({ flow, showQuote }) {
   const { mode, isRunning, settings, totalDuration, timeRemaining } = flow;
   const remaining = Math.ceil(timeRemaining);
+  const progress = Math.min(1, Math.max(0, 1 - remaining / totalDuration));
   const isBreak = mode !== 'pomodoro';
   return (
     <main className={isBreak ? 'stage on-break' : 'stage'}>
@@ -24,6 +36,12 @@ export default function TimerPanel({ flow, showQuote }) {
       </div>
       <div role="timer" aria-label="Time remaining" className={remaining >= 6000 ? 'digits extended' : 'digits'}>
         {formatTime(remaining)}
+      </div>
+      <div className="session-progress">
+        <div className="session-track" aria-hidden="true">
+          <span style={{ transform: `scaleX(${progress})` }} />
+        </div>
+        <p>{sessionStatus(flow)}</p>
       </div>
       <div className="timer-controls">
         <button className="icon glass" aria-label="Reset timer" title="Reset timer (R)" onClick={flow.resetTimer}>

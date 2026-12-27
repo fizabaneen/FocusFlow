@@ -139,12 +139,11 @@ export default function StatsModal({
         </div>
       </section>
 
-      <div className="stats-range-tabs" role="tablist" aria-label="Focus history range">
+      <div className="stats-range-tabs" role="group" aria-label="Focus history range">
         {RANGES.map(({ value, label }) => (
           <button
             type="button"
-            role="tab"
-            aria-selected={range === value}
+            aria-pressed={range === value}
             className={range === value ? 'active' : ''}
             key={value}
             onClick={() => setRange(value)}

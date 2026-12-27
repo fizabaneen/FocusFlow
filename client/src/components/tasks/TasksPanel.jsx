@@ -21,7 +21,6 @@ export default function TasksPanel({
   onComplete,
   onDelete,
   onFocus,
-  onMove,
   onMoveTo,
 }) {
   const completed = tasks.filter((task) => task.completed).length;
@@ -34,15 +33,17 @@ export default function TasksPanel({
     return true;
   }), [filter, tasks]);
 
+  function moveVisible(index, direction) {
+    const neighbour = visibleTasks[index + direction];
+    if (neighbour) onMoveTo(visibleTasks[index].id, neighbour.id);
+  }
+
   return (
     <section className="panel tasks-panel glass-card" aria-label="Tasks List Section">
       <div className="tasks-header">
-        <div className="tasks-title-group">
-          <h2 className="tasks-heading">Today&apos;s Focus Tasks</h2>
-          <div className="tasks-progress-summary">
-            <span className="count-pill">{completed} / {tasks.length} Done</span>
-          </div>
-        </div>
+        <p className="tasks-summary">
+          {tasks.length === 0 ? 'Nothing planned yet' : `${completed} of ${tasks.length} done`}
+        </p>
         <div className="task-progress-track" aria-hidden="true">
           <div className="task-progress-fill" style={{ width: `${progress}%` }} />
         </div>
@@ -51,13 +52,12 @@ export default function TasksPanel({
       <TaskComposer inputRef={inputRef} onAddTask={onAddTask} />
 
       <div className="tasks-toolbar">
-        <div className="filter-pills" role="tablist" aria-label="Filter tasks">
+        <div className="filter-pills" role="group" aria-label="Filter tasks">
           {FILTERS.map(({ value, label }) => (
             <motion.button
               className={`filter-pill ${filter === value ? 'active' : ''}`}
               data-filter={value}
-              role="tab"
-              aria-selected={filter === value}
+              aria-pressed={filter === value}
               type="button"
               key={value}
               onClick={() => onChangeFilter(value)}
@@ -71,30 +71,25 @@ export default function TasksPanel({
         <button
           className="toolbar-text-btn"
           type="button"
-          title="Clear all completed tasks"
+          disabled={completed === 0}
           onClick={onClearCompleted}
         >
           <Trash2 size={14} />
-          <span>Clear Done</span>
+          <span>Clear done</span>
         </button>
       </div>
 
       <TaskList
         activeTaskId={activeTaskId}
+        filter={filter}
+        hasTasks={tasks.length > 0}
         tasks={visibleTasks}
         onComplete={onComplete}
         onDelete={onDelete}
         onFocus={onFocus}
         onMoveTo={onMoveTo}
-        onMove={onMove}
+        onMove={moveVisible}
       />
-
-      <div className="tasks-footer-info">
-        <span className="hint-item"><kbd>Space</kbd> Play/Pause</span>
-        <span className="hint-item"><kbd>R</kbd> Reset</span>
-        <span className="hint-item"><kbd>S</kbd> Skip</span>
-        <span className="hint-item"><kbd>/</kbd> Quick Task</span>
-      </div>
     </section>
   );
 }

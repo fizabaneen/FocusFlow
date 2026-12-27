@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ROUTINES, stepAt } from './src/config/routines.js';
+import { restoreTasks } from './src/config/tasks.js';
 import { createSoundscape } from './src/components/audio/soundscapes.js';
 
 test('all routine boundaries scale with break duration', () => {
@@ -14,6 +15,15 @@ test('all routine boundaries scale with break duration', () => {
       assert.equal(stepAt(steps, total, 0).left, 0);
     }
   }
+});
+
+test('undo restores removed tasks in place and keeps later edits', () => {
+  const previous = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
+  const current = [{ id: 'new' }, { id: 'a', completed: true }, { id: 'd' }];
+  assert.deepEqual(
+    restoreTasks(current, previous, new Set(['b'])),
+    [{ id: 'new' }, { id: 'a', completed: true }, { id: 'b' }, { id: 'd' }],
+  );
 });
 
 const context = {
