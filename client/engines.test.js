@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ROUTINES, stepAt } from './src/config/routines.js';
+import { TRACKS, trackForScene } from './src/config/tracks.js';
+import { SCENES } from './src/config/wallpapers.js';
 import { restoreTasks } from './src/config/tasks.js';
 import { createSoundscape } from './src/components/audio/soundscapes.js';
 
@@ -33,11 +35,17 @@ const context = {
   },
 };
 
-for (const id of ['lofiBeats', 'brownNoise', 'softRain', 'deepFocus']) {
+test('every scene and default volume maps to a known track', () => {
+  const ids = TRACKS.map(({ id }) => id);
+  for (const scene of SCENES) assert.ok(ids.includes(scene.sound), scene.id);
+  assert.equal(trackForScene({ id: 'upload' }).id, 'lofiBeats');
+});
+
+for (const { id } of TRACKS) {
   test(id + ' has continuous finite audio across the loop boundary', () => {
     const buffer = createSoundscape(context, id);
     const samples = buffer.getChannelData(0);
-    assert.ok(samples.every(Number.isFinite));
+    assert.ok(samples.every((sample) => Number.isFinite(sample) && Math.abs(sample) <= 1));
     const span = buffer.sampleRate / 20;
     for (let start = 0; start < samples.length; start += span) {
       const power = samples.subarray(start, start + span).reduce((sum, x) => sum + x * x, 0);

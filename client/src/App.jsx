@@ -49,7 +49,7 @@ export default function App() {
         }}
       >
         <AmbientBackdrop scene={scene} setTone={setTone} blurLevel={store.blurLevel}
-          snow={store.showSnow} paused={Boolean(modal)} onError={flow.notify} />
+          effects={store.showEffects} paused={Boolean(modal)} onError={flow.notify} />
         <canvas className="confetti" ref={flow.canvasRef} aria-hidden="true" />
         <BrandHeader flow={flow} activeTask={flow.taskInFocus} zen={zen} onToggleZen={toggleZen} onOpen={open} />
         <TimerPanel flow={flow} showQuote={store.showQuote} />
@@ -58,6 +58,7 @@ export default function App() {
             <MountainSnow size={17} />{scene.alt}
           </button>
           <SoundMixer
+            scene={scene}
             mode={flow.mode}
             isRunning={flow.isRunning}
             autoMusic={flow.settings.autoMusic}

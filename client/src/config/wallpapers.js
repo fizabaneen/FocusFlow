@@ -1,12 +1,18 @@
-export const DEFAULT_WALLPAPER = { id: 'alpine', url: '/alpine-dusk.png', alt: 'Alpine Dusk', effect: 'snow' };
+export const DEFAULT_WALLPAPER = { id: 'alpine', url: '/alpine-dusk.png', alt: 'Alpine Dusk', effect: 'snow', sound: 'lofiBeats' };
 
 export const SCENES = [
   DEFAULT_WALLPAPER,
-  { id: 'study', url: '/night-study.png', alt: 'Midnight Study' },
-  { id: 'winter', url: '/winter-night-scene.svg', alt: 'Snow Village', effect: 'snow' },
-  { id: 'mist', background: 'linear-gradient(150deg, #c4ddec, #f5edf3 60%, #e3d2ee)', alt: 'Morning Mist', tone: 'light' },
-  { id: 'ripple', background: 'radial-gradient(ellipse at 20% 100%, #206671, #14344c 55%, #081626)', alt: 'Deep Water', tone: 'dark' },
-  { id: 'minimal', background: '#171824', alt: 'Graphite', tone: 'dark' },
+  { id: 'sirens', url: '/scenes/sirens-sea.svg', alt: 'Sirens’ Sea', sound: 'sirenSong' },
+  { id: 'aurora', url: '/scenes/northern-lights.svg', alt: 'Northern Lights', effect: 'snow', sound: 'northernDrift' },
+  { id: 'pines', url: '/scenes/rainy-pines.svg', alt: 'Rainy Pines', effect: 'rain', sound: 'softRain' },
+  { id: 'shore', url: '/scenes/golden-shore.svg', alt: 'Golden Shore', sound: 'oceanWaves' },
+  { id: 'desert', url: '/scenes/desert-camp.svg', alt: 'Desert Camp', sound: 'campfire' },
+  { id: 'blossom', url: '/scenes/blossom-hill.svg', alt: 'Blossom Hill', effect: 'petals', sound: 'blossomKeys' },
+  { id: 'study', url: '/night-study.png', alt: 'Midnight Study', sound: 'lofiBeats' },
+  { id: 'winter', url: '/winter-night-scene.svg', alt: 'Snow Village', effect: 'snow', sound: 'campfire' },
+  { id: 'mist', background: 'linear-gradient(150deg, #c4ddec, #f5edf3 60%, #e3d2ee)', alt: 'Morning Mist', tone: 'light', sound: 'blossomKeys' },
+  { id: 'ripple', background: 'radial-gradient(ellipse at 20% 100%, #206671, #14344c 55%, #081626)', alt: 'Deep Water', tone: 'dark', sound: 'deepFocus' },
+  { id: 'minimal', background: '#171824', alt: 'Graphite', tone: 'dark', sound: 'brownNoise' },
 ];
 
 export function currentScene(store) {

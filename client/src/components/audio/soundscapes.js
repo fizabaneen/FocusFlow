@@ -1,4 +1,7 @@
-const rate = 24000;
+import { MELODIES, MELODY_SECONDS } from './melodies.js';
+
+const FULL_RATE = 24000;
+const MELODY_RATE = 12000;
 const tau = 2 * Math.PI;
 const chords = [
   [50, 57, 60, 64], [50, 57, 62, 65], [46, 53, 57, 62], [46, 53, 60, 64],
@@ -27,14 +30,20 @@ function deepFocus(t, channel) {
   return 0.13 * carrier + (0.065 + 0.02 * swell) * pad;
 }
 
+const LONG_LOOPS = new Set(['lofiBeats', 'oceanWaves', 'campfire']);
+
 export function createSoundscape(context, id) {
-  const length = (id === 'lofiBeats' ? 32 : 16) * rate;
+  const melody = MELODIES[id];
+  const rate = melody ? MELODY_RATE : FULL_RATE;
+  const seconds = melody ? MELODY_SECONDS : LONG_LOOPS.has(id) ? 32 : 16;
+  const length = seconds * rate;
   const buffer = context.createBuffer(id === 'deepFocus' ? 2 : 1, length, rate);
   const overlap = rate / 4;
   for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
     const samples = buffer.getChannelData(channel);
     let low = 0;
     let drop = 0;
+    let crackle = 0;
     for (let i = 0; i < length + overlap; i++) {
       const t = i / rate;
       const white = Math.random() * 2 - 1;
@@ -44,6 +53,19 @@ export function createSoundscape(context, id) {
       else if (id === 'brownNoise') {
         low = low * 0.993 + white * 0.028;
         value = low;
+      } else if (id === 'oceanWaves') {
+        const swell = (0.5 - 0.5 * Math.cos(tau * t / 8)) ** 2;
+        const wash = (0.5 - 0.5 * Math.cos(tau * (t / 32 * 3 + 0.3))) ** 2;
+        low = low * 0.965 + white * 0.035;
+        value = low * (0.5 + 1.5 * swell + 0.7 * wash) + white * 0.045 * swell * swell;
+      } else if (id === 'campfire') {
+        low = low * 0.985 + white * 0.022;
+        if (Math.random() < 0.0004) crackle = 0.12 + Math.random() ** 3 * 0.5;
+        else crackle *= 0.988;
+        value = low * (0.85 + 0.15 * Math.sin(tau * t / 4)) + white * (0.006 + crackle);
+      } else if (melody) {
+        low = low * 0.97 + white * 0.03;
+        value = low * 0.09;
       } else {
         low = low * 0.9 + white * 0.1;
         drop = Math.random() < 0.0018 ? 0.2 : drop * 0.996;
@@ -56,6 +78,7 @@ export function createSoundscape(context, id) {
         samples[j] = value * (1 - mix) + samples[j] * mix;
       }
     }
+    melody?.(samples, rate);
   }
   return buffer;
 }

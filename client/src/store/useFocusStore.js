@@ -14,6 +14,7 @@ import {
   loadTasks,
   loadTheme,
 } from '../config/storage.js';
+import { DEFAULT_VOLUMES } from '../config/tracks.js';
 import { DEFAULT_WALLPAPER, SCENES } from '../config/wallpapers.js';
 
 const DEFAULT_DAILY_GOAL = 120;
@@ -148,7 +149,7 @@ function createInitialState() {
     activeTaskId: null,
     dailyGoalMinutes: DEFAULT_DAILY_GOAL,
     showQuote: true,
-    showSnow: true,
+    showEffects: true,
     showTimerRing: true,
     visualTheme: 'classic-noir',
     backdropMode: ['wallpaper', 'minimal', 'blur', 'custom'].includes(
@@ -159,12 +160,7 @@ function createInitialState() {
       ? DEFAULT_BLUR_LEVEL
       : Number.isFinite(savedBlur) ? Math.min(24, Math.max(0, savedBlur)) : DEFAULT_BLUR_LEVEL,
     customBackground: '',
-    mixerVolumes: {
-      deepFocus: 0.25,
-      brownNoise: 0.18,
-      softRain: 0.35,
-      lofiBeats: 0.45,
-    },
+    mixerVolumes: DEFAULT_VOLUMES,
   };
 }
 
@@ -188,7 +184,7 @@ export const useFocusStore = create(persist((set) => ({
     dailyGoalMinutes: Math.min(1440, Math.max(15, Number(minutes) || DEFAULT_DAILY_GOAL)),
   }),
   setShowQuote: (showQuote) => set({ showQuote: Boolean(showQuote) }),
-  setShowSnow: (showSnow) => set({ showSnow: Boolean(showSnow) }),
+  setShowEffects: (showEffects) => set({ showEffects: Boolean(showEffects) }),
   setShowTimerRing: (showTimerRing) => set({ showTimerRing: Boolean(showTimerRing) }),
   setVisualTheme: (visualTheme) => set({ visualTheme }),
   setBackdropMode: (backdropMode) => set({ backdropMode }),
@@ -302,7 +298,7 @@ export const useFocusStore = create(persist((set) => ({
     activeTaskId: state.activeTaskId,
     dailyGoalMinutes: state.dailyGoalMinutes,
     showQuote: state.showQuote,
-    showSnow: state.showSnow,
+    showEffects: state.showEffects,
     showTimerRing: state.showTimerRing,
     visualTheme: state.visualTheme,
     backdropMode: state.backdropMode,

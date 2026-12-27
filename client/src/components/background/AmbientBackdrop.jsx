@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { duration } from '../../config/motion.js';
 import { DEFAULT_WALLPAPER } from '../../config/wallpapers.js';
-import Snowfall from './Snowfall.jsx';
+import Particles from './Particles.jsx';
 
 function measureTone(image) {
   const canvas = document.createElement('canvas');
@@ -38,7 +38,7 @@ function SceneImage({ source, blurLevel, onReady, onError }) {
   );
 }
 
-export default function AmbientBackdrop({ scene, setTone, blurLevel, snow, paused, onError }) {
+export default function AmbientBackdrop({ scene, setTone, blurLevel, effects, paused, onError }) {
   const [failed, setFailed] = useState(null);
   const { url, background, tone } = scene;
   const source = failed === url ? DEFAULT_WALLPAPER.url : url;
@@ -66,7 +66,7 @@ export default function AmbientBackdrop({ scene, setTone, blurLevel, snow, pause
             }} />
         )}
       </AnimatePresence>
-      {snow && scene.effect === 'snow' && <Snowfall paused={paused} />}
+      {effects && scene.effect && <Particles effect={scene.effect} paused={paused} />}
     </div>
   );
 }

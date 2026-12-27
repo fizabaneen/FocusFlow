@@ -51,7 +51,7 @@
 .backdrop { overflow: hidden; z-index: -1; }
 .backdrop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .backdrop::after { content: ""; background: var(--veil); }
-.snowfall { position: absolute; inset: 0; z-index: 1; }
+.particles { position: absolute; inset: 0; z-index: 1; }
 .confetti { z-index: 2; }
 .topbar, .stage > *, .dock { animation: rise .7s cubic-bezier(.22, 1, .36, 1) backwards; }
 .stage > :nth-child(2) { animation-delay: .06s; }
@@ -229,7 +229,9 @@ button.glass:hover { background: color-mix(in srgb, var(--surface), var(--ink) 1
 .track[data-playing="true"] strong { color: var(--ember); }
 .mixer-open { min-height: 34px; border-left: 1px solid var(--stroke); padding-left: 18px; font-weight: 500; }
 .mixer-open b { color: var(--accent); }
-.track { gap: 14px; padding: 16px 0; }
+.track-group + .track-group { margin-top: 18px; }
+.sheet .track-group h3 { color: var(--muted); font-size: 13px; }
+.track { gap: 14px; padding: 11px 0; }
 .track + .track { border-top: 1px solid var(--stroke); }
 .track input { margin-left: auto; }
 output { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
@@ -338,7 +340,10 @@ input:not([type="range"], [type="radio"], [type="checkbox"], [type="file"]), sel
   color: white;
   font-size: 12px;
   font-weight: 600;
+  text-align: left;
 }
+.scenes b { font-weight: 600; min-width: 0; }
+.scenes small { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; opacity: .85; }
 :is(.scenes, .photos) [aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
 .gallery .setting-row { padding: 21px 0; }
 .gallery input[type="range"] { flex: 1; }
