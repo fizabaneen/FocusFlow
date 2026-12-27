@@ -1,8 +1,12 @@
+import { useReducedMotion } from 'framer-motion';
+import ActivePill from '../motion/ActivePill.jsx';
+import CountUp from '../motion/CountUp.jsx';
 import Modal from './Modal.jsx';
 import { Flame } from 'lucide-react';
 import {
   Bar,
   BarChart,
+  Cell,
   CartesianGrid,
   ResponsiveContainer,
   Tooltip,
@@ -42,6 +46,7 @@ export default function StatsModal({
   onClose,
   onDailyGoalChange,
 }) {
+  const reducedMotion = useReducedMotion();
   const [range, setRange] = useState('today');
   const [goalDraft, setGoalDraft] = useState(String(dailyGoalMinutes));
   const selectedRange = RANGES.find((item) => item.value === range) || RANGES[0];
@@ -80,6 +85,7 @@ export default function StatsModal({
     });
     return totals;
   }, [chartData, historyByDate]);
+  const rangeTotal = chartData.reduce((sum, item) => sum + item.minutes, 0);
   const categoryTotal = Object.values(categoryTotals).reduce((sum, minutes) => sum + minutes, 0);
   const todayMinutes = stats.date === getDateKey() ? stats.totalFocusMinutes : 0;
   const goalProgress = Math.min(100, (todayMinutes / dailyGoalMinutes) * 100);
@@ -104,7 +110,7 @@ export default function StatsModal({
           <strong>{currentStreak} day{currentStreak === 1 ? '' : 's'}</strong>
           <span>Current focus streak</span>
         </div>
-        <strong className="stats-today-total">{formatMinutes(todayMinutes)} today</strong>
+        <strong className="stats-today-total"><CountUp value={todayMinutes} format={formatMinutes} /> today</strong>
       </div>
 
       {pendingCount > 0 && (
@@ -135,7 +141,7 @@ export default function StatsModal({
           </label>
         </div>
         <div className="stats-goal-track" aria-hidden="true">
-          <span style={{ width: `${goalProgress}%` }} />
+          <span style={{ transform: `scaleX(${goalProgress / 100})` }} />
         </div>
       </section>
 
@@ -148,6 +154,7 @@ export default function StatsModal({
             key={value}
             onClick={() => setRange(value)}
           >
+            {range === value && <ActivePill group="stats-range" />}
             {label}
           </button>
         ))}
@@ -159,38 +166,47 @@ export default function StatsModal({
             <h3>Focus minutes</h3>
             <span>{selectedRange.days === 1 ? 'Your progress today' : 'Time spent in deep work'}</span>
           </div>
-          <strong>{formatMinutes(chartData.reduce((sum, item) => sum + item.minutes, 0))}</strong>
+          <strong><CountUp value={rangeTotal} format={formatMinutes} /></strong>
         </div>
         <div className="stats-chart">
-          <ResponsiveContainer width="100%" height={175}>
-            <BarChart data={chartData} margin={{ top: 8, right: 4, bottom: 0, left: -18 }}>
-              <CartesianGrid stroke="var(--glass-border)" vertical={false} />
-              <XAxis
-                dataKey="label"
-                axisLine={false}
-                tickLine={false}
-                tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
-                interval="preserveStartEnd"
-              />
-              <YAxis
-                axisLine={false}
-                tickLine={false}
-                tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
-                allowDecimals={false}
-              />
-              <Tooltip
-                cursor={{ fill: 'color-mix(in srgb, var(--text-primary) 5%, transparent)' }}
-                contentStyle={{
-                  border: '1px solid var(--glass-border)',
-                  borderRadius: 12,
-                  background: 'var(--glass-bg)',
-                  color: 'var(--text-primary)',
-                }}
-                formatter={(value) => [`${value} min`, 'Focus']}
-              />
-              <Bar dataKey="minutes" fill="var(--accent-primary)" radius={[5, 5, 0, 0]} maxBarSize={28} />
-            </BarChart>
-          </ResponsiveContainer>
+          {rangeTotal === 0 ? (
+            <p className="chart-empty">No focus time here yet. Finish a session and it will show up.</p>
+          ) : (
+            <ResponsiveContainer width="100%" height={175}>
+              <BarChart data={chartData} margin={{ top: 8, right: 4, bottom: 0, left: -18 }}>
+                <CartesianGrid stroke="var(--glass-border)" vertical={false} />
+                <XAxis
+                  dataKey="label"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
+                  interval="preserveStartEnd"
+                />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
+                  allowDecimals={false}
+                />
+                <Tooltip
+                  cursor={{ fill: 'color-mix(in srgb, var(--text-primary) 5%, transparent)' }}
+                  contentStyle={{
+                    border: '1px solid var(--glass-border)',
+                    borderRadius: 12,
+                    background: 'var(--glass-bg)',
+                    color: 'var(--text-primary)',
+                  }}
+                  formatter={(value) => [`${value} min`, 'Focus']}
+                />
+                <Bar dataKey="minutes" fill="var(--accent-primary)" radius={[5, 5, 0, 0]} maxBarSize={28}
+                  isAnimationActive={!reducedMotion} animationDuration={500}>
+                  {chartData.map(({ date }) => (
+                    <Cell key={date} fill={date === getDateKey() ? 'var(--ember)' : 'var(--accent-primary)'} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          )}
         </div>
       </section>
 

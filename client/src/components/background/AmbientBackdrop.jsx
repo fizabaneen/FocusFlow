@@ -1,5 +1,8 @@
+import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
+import { duration } from '../../config/motion.js';
 import { DEFAULT_WALLPAPER } from '../../config/wallpapers.js';
+import Snowfall from './Snowfall.jsx';
 
 function measureTone(image) {
   const canvas = document.createElement('canvas');
@@ -14,7 +17,28 @@ function measureTone(image) {
   return sum / 64 > 145 ? 'light' : 'dark';
 }
 
-export default function AmbientBackdrop({ scene, setTone, blurLevel, onError }) {
+function SceneImage({ source, blurLevel, onReady, onError }) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <motion.img
+      src={source}
+      alt=""
+      referrerPolicy="no-referrer"
+      style={{ filter: blurLevel ? `blur(${blurLevel}px)` : 'none', scale: 1 + blurLevel / 200 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: loaded ? 1 : 0 }}
+      exit={{ opacity: 0, transition: { duration: duration.slow, delay: duration.normal } }}
+      transition={{ duration: duration.slow }}
+      onLoad={(event) => {
+        setLoaded(true);
+        onReady(event.currentTarget);
+      }}
+      onError={onError}
+    />
+  );
+}
+
+export default function AmbientBackdrop({ scene, setTone, blurLevel, snow, paused, onError }) {
   const [failed, setFailed] = useState(null);
   const { url, background, tone } = scene;
   const source = failed === url ? DEFAULT_WALLPAPER.url : url;
@@ -23,9 +47,9 @@ export default function AmbientBackdrop({ scene, setTone, blurLevel, onError }) 
     if (tone) setTone(tone);
   }, [tone, setTone]);
 
-  function detectTone(event) {
+  function detectTone(image) {
     try {
-      setTone(measureTone(event.currentTarget));
+      setTone(measureTone(image));
     } catch {
       setTone('shielded');
     }
@@ -33,14 +57,16 @@ export default function AmbientBackdrop({ scene, setTone, blurLevel, onError }) 
 
   return (
     <div className="backdrop" data-scene={scene.id} aria-hidden="true" style={{ background }}>
-      {source && (
-        <img key={source} src={source} alt="" style={blurLevel ? { filter: `blur(${blurLevel}px)`, transform: `scale(${1 + blurLevel / 200})` } : undefined}
-          referrerPolicy="no-referrer" onLoad={detectTone}
-          onError={() => {
-            setFailed(url);
-            onError('Wallpaper unavailable. Choose another scene.');
-          }} />
-      )}
+      <AnimatePresence>
+        {source && (
+          <SceneImage key={source} source={source} blurLevel={blurLevel} onReady={detectTone}
+            onError={() => {
+              setFailed(url);
+              onError('Wallpaper unavailable. Choose another scene.');
+            }} />
+        )}
+      </AnimatePresence>
+      {snow && scene.effect === 'snow' && <Snowfall paused={paused} />}
     </div>
   );
 }

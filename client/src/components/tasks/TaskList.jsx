@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { CircleCheck } from 'lucide-react';
+import { springs } from '../../config/motion.js';
 import TaskItem from './TaskItem.jsx';
 
 function emptyCopy(filter, hasTasks) {
@@ -23,7 +24,7 @@ export default function TaskList({
   return (
     <div className="task-list-wrapper">
       <ul className="task-list" aria-label="Task items">
-        <AnimatePresence initial={false}>
+        <AnimatePresence initial={false} mode="popLayout">
           {tasks.map((task, index) => (
             <TaskItem
               active={task.id === activeTaskId}
@@ -48,7 +49,7 @@ export default function TaskList({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+            transition={springs.snappy}
           >
             <div className="empty-illustration" aria-hidden="true">
               <CircleCheck size={42} strokeWidth={1.5} />

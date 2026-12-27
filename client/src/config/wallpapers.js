@@ -1,9 +1,9 @@
-export const DEFAULT_WALLPAPER = { id: 'alpine', url: '/alpine-dusk.png', alt: 'Alpine Dusk' };
+export const DEFAULT_WALLPAPER = { id: 'alpine', url: '/alpine-dusk.png', alt: 'Alpine Dusk', effect: 'snow' };
 
 export const SCENES = [
   DEFAULT_WALLPAPER,
   { id: 'study', url: '/night-study.png', alt: 'Midnight Study' },
-  { id: 'winter', url: '/winter-night-scene.svg', alt: 'Snow Village' },
+  { id: 'winter', url: '/winter-night-scene.svg', alt: 'Snow Village', effect: 'snow' },
   { id: 'mist', background: 'linear-gradient(150deg, #c4ddec, #f5edf3 60%, #e3d2ee)', alt: 'Morning Mist', tone: 'light' },
   { id: 'ripple', background: 'radial-gradient(ellipse at 20% 100%, #206671, #14344c 55%, #081626)', alt: 'Deep Water', tone: 'dark' },
   { id: 'minimal', background: '#171824', alt: 'Graphite', tone: 'dark' },

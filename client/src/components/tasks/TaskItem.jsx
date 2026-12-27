@@ -1,7 +1,9 @@
 import { motion } from 'framer-motion';
 import { Check, ChevronDown, ChevronUp, Pin, Timer, Trash2 } from 'lucide-react';
+import { duration, springs } from '../../config/motion.js';
 
 export default function TaskItem({
+  ref,
   task,
   active,
   onComplete,
@@ -14,6 +16,7 @@ export default function TaskItem({
 }) {
   return (
     <motion.li
+      ref={ref}
       draggable
       onDragStart={(event) => {
         event.dataTransfer.effectAllowed = 'move';
@@ -38,8 +41,8 @@ export default function TaskItem({
       layout
       initial={{ opacity: 0, y: 12, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -10, scale: 0.97 }}
-      transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.75 }}
+      exit={{ opacity: 0, x: 24, transition: { duration: duration.fast } }}
+      transition={springs.snappy}
     >
       <div className="task-left-section">
         <button
@@ -50,7 +53,9 @@ export default function TaskItem({
           aria-pressed={task.completed}
           onClick={() => onComplete(task.id)}
         >
-          <Check size={13} strokeWidth={3.5} />
+          <motion.span initial={false} animate={{ scale: task.completed ? 1 : 0 }} transition={springs.pop}>
+            <Check size={13} strokeWidth={3.5} />
+          </motion.span>
         </button>
         <div className="task-info-group">
           <span className="task-text">{task.title}</span>

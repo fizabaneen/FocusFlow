@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useSoundscapes } from '../../hooks/useSoundscapes.js';
 import ExternalStream from './ExternalStream.jsx';
-import { AudioLines, Pause, Play, SlidersHorizontal, Volume2 } from 'lucide-react';
+import { Pause, Play, SlidersHorizontal, Volume2 } from 'lucide-react';
 import Modal from '../layout/Modal.jsx';
+import IconSwap from '../motion/IconSwap.jsx';
+import VolumeSlider from '../motion/VolumeSlider.jsx';
 
 const TRACKS = [
   { id: 'lofiBeats', label: 'Focus music', detail: 'Lo-fi beats · 50 min' },
@@ -21,7 +23,9 @@ export default function SoundMixer(props) {
     return (
       <button className="icon play-track" aria-label={`${active ? 'Pause' : 'Play'} ${track.label}`}
         aria-pressed={active} onClick={() => toggle(track.id)}>
-        {active ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
+        <IconSwap id={active ? 'pause' : 'play'}>
+          {active ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
+        </IconSwap>
       </button>
     );
   }
@@ -36,20 +40,22 @@ export default function SoundMixer(props) {
         <strong>Focus music</strong>
         <span>{music.detail}</span>
       </button>
-      <AudioLines size={22} className={playing.includes(music.id) ? 'playing' : ''} aria-hidden="true" />
+      <span className="equalizer" data-playing={playing.length > 0 || streamPlaying} aria-hidden="true">
+        <i /><i /><i /><i />
+      </span>
       <Volume2 size={17} aria-hidden="true" />
-      <input type="range" aria-label="Focus music volume" min="0" max="1" step="0.01"
-        value={volumes[music.id]} onChange={(event) => onVolumeChange(music.id, event.target.value)} />
+      <VolumeSlider label="Focus music volume" value={volumes[music.id]}
+        onChange={(value) => onVolumeChange(music.id, value)} />
       <button className="mixer-open" onClick={onOpen} aria-label="Ambient sound mixer">
         <SlidersHorizontal size={17} />Ambient{layers > 0 && <b>{layers}</b>}
       </button>
       <Modal title="Sound mixer" open={isOpen} onClose={onClose}>
         {TRACKS.map((track) => (
-          <div className="track" key={track.id}>
+          <div className="track" data-playing={playing.includes(track.id)} key={track.id}>
             {playButton(track)}
             <div className="track-info"><strong>{track.label}</strong><span>{track.detail}</span></div>
-            <input type="range" aria-label={`${track.label} volume`} min="0" max="1" step="0.01"
-              value={volumes[track.id]} onChange={(event) => onVolumeChange(track.id, event.target.value)} />
+            <VolumeSlider label={`${track.label} volume`} value={volumes[track.id]}
+              onChange={(value) => onVolumeChange(track.id, value)} />
             <output>{Math.round(volumes[track.id] * 100)}%</output>
           </div>
         ))}

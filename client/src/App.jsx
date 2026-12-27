@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { MountainSnow } from 'lucide-react';
 import SoundMixer from './components/audio/SoundMixer.jsx';
 import AmbientBackdrop from './components/background/AmbientBackdrop.jsx';
@@ -47,7 +48,8 @@ export default function App() {
           if (event.detail && !modal) event.target.closest('button')?.blur();
         }}
       >
-        <AmbientBackdrop scene={scene} setTone={setTone} blurLevel={store.blurLevel} onError={flow.notify} />
+        <AmbientBackdrop scene={scene} setTone={setTone} blurLevel={store.blurLevel}
+          snow={store.showSnow} paused={Boolean(modal)} onError={flow.notify} />
         <canvas className="confetti" ref={flow.canvasRef} aria-hidden="true" />
         <BrandHeader flow={flow} activeTask={flow.taskInFocus} zen={zen} onToggleZen={toggleZen} onOpen={open} />
         <TimerPanel flow={flow} showQuote={store.showQuote} />
@@ -76,35 +78,37 @@ export default function App() {
           </button>
         </footer>
         {!modal && <ToastViewport />}
-        {modal === 'tasks' && (
-          <Modal title="Tasks" className="tasks-drawer" initialFocus={taskInputRef} onClose={close}>
-            <TasksPanel
-              activeTaskId={flow.activeTaskId}
-              filter={flow.filter}
-              inputRef={taskInputRef}
-              tasks={flow.tasks}
-              onAddTask={flow.addTask}
-              onChangeFilter={flow.changeFilter}
-              onClearCompleted={flow.clearCompletedTasks}
-              onComplete={flow.toggleTaskCompletion}
-              onDelete={flow.deleteTask}
-              onFocus={(id) => { flow.setActiveFocusTask(id); close(); }}
-              onMoveTo={flow.moveTaskTo}
-            />
-          </Modal>
-        )}
-        {modal === 'settings' && (
-          <SettingsModal flow={flow} showQuote={store.showQuote} onQuoteChange={store.setShowQuote} onClose={close} />
-        )}
-        {modal === 'stats' && (
-          <Suspense fallback={<Modal title="Focus analytics" onClose={close}>Loading history…</Modal>}>
-            <StatsModal stats={flow.stats} dailyGoalMinutes={store.dailyGoalMinutes}
-              pendingCount={store.sessions.filter((session) => !session.synced).length}
-              onClose={close} onDailyGoalChange={store.setDailyGoalMinutes} />
-          </Suspense>
-        )}
-        {modal === 'wallpapers' && <BackdropControl onClose={close} />}
-        {modal === 'shortcuts' && <ShortcutsModal onClose={close} />}
+        <AnimatePresence>
+          {modal === 'tasks' && (
+            <Modal key="tasks" title="Tasks" className="tasks-drawer" initialFocus={taskInputRef} onClose={close}>
+              <TasksPanel
+                activeTaskId={flow.activeTaskId}
+                filter={flow.filter}
+                inputRef={taskInputRef}
+                tasks={flow.tasks}
+                onAddTask={flow.addTask}
+                onChangeFilter={flow.changeFilter}
+                onClearCompleted={flow.clearCompletedTasks}
+                onComplete={flow.toggleTaskCompletion}
+                onDelete={flow.deleteTask}
+                onFocus={(id) => { flow.setActiveFocusTask(id); close(); }}
+                onMoveTo={flow.moveTaskTo}
+              />
+            </Modal>
+          )}
+          {modal === 'settings' && (
+            <SettingsModal key="settings" flow={flow} showQuote={store.showQuote} onQuoteChange={store.setShowQuote} onClose={close} />
+          )}
+          {modal === 'stats' && (
+            <Suspense key="stats" fallback={<Modal title="Focus analytics" onClose={close}>Loading history…</Modal>}>
+              <StatsModal stats={flow.stats} dailyGoalMinutes={store.dailyGoalMinutes}
+                pendingCount={store.sessions.filter((session) => !session.synced).length}
+                onClose={close} onDailyGoalChange={store.setDailyGoalMinutes} />
+            </Suspense>
+          )}
+          {modal === 'wallpapers' && <BackdropControl key="wallpapers" onClose={close} />}
+          {modal === 'shortcuts' && <ShortcutsModal key="shortcuts" onClose={close} />}
+        </AnimatePresence>
       </div>
     </ToastContext.Provider>
   );

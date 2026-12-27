@@ -1,6 +1,6 @@
-import { motion } from 'framer-motion';
 import { Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
+import ActivePill from '../motion/ActivePill.jsx';
 import TaskComposer from './TaskComposer.jsx';
 import TaskList from './TaskList.jsx';
 
@@ -45,7 +45,7 @@ export default function TasksPanel({
           {tasks.length === 0 ? 'Nothing planned yet' : `${completed} of ${tasks.length} done`}
         </p>
         <div className="task-progress-track" aria-hidden="true">
-          <div className="task-progress-fill" style={{ width: `${progress}%` }} />
+          <div className="task-progress-fill" style={{ transform: `scaleX(${progress / 100})` }} />
         </div>
       </div>
 
@@ -54,18 +54,17 @@ export default function TasksPanel({
       <div className="tasks-toolbar">
         <div className="filter-pills" role="group" aria-label="Filter tasks">
           {FILTERS.map(({ value, label }) => (
-            <motion.button
+            <button
               className={`filter-pill ${filter === value ? 'active' : ''}`}
               data-filter={value}
               aria-pressed={filter === value}
               type="button"
               key={value}
               onClick={() => onChangeFilter(value)}
-              whileTap={{ scale: 0.95 }}
-              transition={{ type: 'spring', stiffness: 480, damping: 28 }}
             >
+              {filter === value && <ActivePill group="task-filter" />}
               {label} <span className="filter-count">{counts[value]}</span>
-            </motion.button>
+            </button>
           ))}
         </div>
         <button

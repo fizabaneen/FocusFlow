@@ -6,7 +6,7 @@ export default function BrandHeader({ flow, activeTask, zen, onToggleZen, onOpen
     <header className="topbar">
       <div className="wordmark">
         <svg viewBox="0 0 40 36" fill="none" stroke="currentColor" strokeWidth="3.8" strokeLinecap="round" aria-hidden="true">
-          <path d="M3 24c6 0 10-15 17-15s9 15 17 15M10 28c5-2 7-10 10-10s5 8 10 10" />
+          <path pathLength="1" d="M3 24c6 0 10-15 17-15s9 15 17 15M10 28c5-2 7-10 10-10s5 8 10 10" />
           <circle cx="30" cy="7" r="3" fill="currentColor" stroke="none" />
         </svg>
         FocusFlow

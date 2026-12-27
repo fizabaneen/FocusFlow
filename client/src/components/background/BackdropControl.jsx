@@ -99,6 +99,7 @@ export default function BackdropControl({ onClose }) {
   const {
     customBackground, setCustomBackground: onCustomBackgroundChange,
     setBackdropMode: onModeChange, setSelectedWallpaper, blurLevel, setBlurLevel,
+    showSnow, setShowSnow,
   } = store;
   const activeScene = currentScene(store);
   const [error, onError] = useState('');
@@ -214,9 +215,15 @@ export default function BackdropControl({ onClose }) {
         ))}
       </div>
       <label className="setting-row">Wallpaper blur
-        <input type="range" min="0" max="24" value={blurLevel} onChange={(event) => setBlurLevel(event.target.value)} />
+        <input type="range" className="slider" min="0" max="24" value={blurLevel}
+          style={{ '--fill': `${(blurLevel / 24) * 100}%` }} onChange={(event) => setBlurLevel(event.target.value)} />
         <output>{blurLevel}px</output>
       </label>
+      {activeScene.effect === 'snow' && (
+        <label className="setting-row">Falling snow
+          <input type="checkbox" checked={showSnow} onChange={(event) => setShowSnow(event.target.checked)} />
+        </label>
+      )}
       <h3>Custom wallpaper</h3>
       <form className="url-row" onSubmit={applyUrl}>
         <input required type="url" placeholder="https://…" aria-label="Image URL" value={url}

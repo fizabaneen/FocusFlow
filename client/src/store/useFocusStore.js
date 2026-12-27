@@ -148,6 +148,7 @@ function createInitialState() {
     activeTaskId: null,
     dailyGoalMinutes: DEFAULT_DAILY_GOAL,
     showQuote: true,
+    showSnow: true,
     showTimerRing: true,
     visualTheme: 'classic-noir',
     backdropMode: ['wallpaper', 'minimal', 'blur', 'custom'].includes(
@@ -187,6 +188,7 @@ export const useFocusStore = create(persist((set) => ({
     dailyGoalMinutes: Math.min(1440, Math.max(15, Number(minutes) || DEFAULT_DAILY_GOAL)),
   }),
   setShowQuote: (showQuote) => set({ showQuote: Boolean(showQuote) }),
+  setShowSnow: (showSnow) => set({ showSnow: Boolean(showSnow) }),
   setShowTimerRing: (showTimerRing) => set({ showTimerRing: Boolean(showTimerRing) }),
   setVisualTheme: (visualTheme) => set({ visualTheme }),
   setBackdropMode: (backdropMode) => set({ backdropMode }),
@@ -300,6 +302,7 @@ export const useFocusStore = create(persist((set) => ({
     activeTaskId: state.activeTaskId,
     dailyGoalMinutes: state.dailyGoalMinutes,
     showQuote: state.showQuote,
+    showSnow: state.showSnow,
     showTimerRing: state.showTimerRing,
     visualTheme: state.visualTheme,
     backdropMode: state.backdropMode,
