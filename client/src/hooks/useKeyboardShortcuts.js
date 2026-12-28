@@ -13,6 +13,7 @@ export function useKeyboardShortcuts({ flow, modal, open, zen, toggleZen }) {
         toggleTimer();
       } else if (key === 'r') resetTimer();
       else if (key === 's') skipTimer();
+      else if (key === '?' && !zen) open('shortcuts');
       else if (key === '/' && !zen) open('tasks');
       else return;
       event.preventDefault();

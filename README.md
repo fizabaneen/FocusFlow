@@ -1,5 +1,20 @@
 # FocusFlow
 
+## Project overview
+
+### Problem
+
+Managing tasks and focus sessions across separate tools interrupts work.
+
+### Architecture
+
+A React and Vite client communicates with an Express API in an npm workspaces monorepo. Vercel routes API requests to a serverless function.
+
+### Impact
+
+Combines task management, configurable Pomodoro sessions and progress review in one workspace.
+
+
 FocusFlow is a Pomodoro timer and task manager for intentional work. It is an npm-workspaces monorepo with a React 19 + Vite client and an Express API, designed to deploy together on Vercel.
 
 ## Requirements
@@ -82,7 +97,7 @@ The default cycle is 50 minutes of focus, then a 10-minute guided break. Every f
 
 Each recovery routine uses the current break duration to schedule its prompts. Use the arrows to preview instructions and the checkbox to mark each step complete. The current checklist survives a reload. Voice cues use the browser's speech service.
 
-The mixer synthesizes continuous lo-fi, stereo binaural tones, rain and brown noise locally. Adjust the layers separately. A browser may require a click on Play after reloading. For an optional external player, set `VITE_FOCUS_AUDIO_URL` in `client/.env` or the Vercel build environment to an HTTPS audio or YouTube URL you have permission to use. The URL is public in the client bundle. Restart Vite or rebuild after changes. The direct stream stays available when the mixer closes. The video player closes with the mixer.
+The mixer synthesizes nine original loops locally: lo-fi, siren song (inspired by The Odyssey), pads, plucked strings, binaural tones, rain, ocean waves, campfire and brown noise. Each built-in wallpaper has a matching track that starts with focus sessions and changes with the wallpaper. Adjust the layers separately. A browser may require a click on Play after reloading. The mixer can also open the official “Sirens” track from The Odyssey in an embedded YouTube player; the recording is streamed from YouTube and is not part of this repository. For an optional external player, set `VITE_FOCUS_AUDIO_URL` in `client/.env` or the Vercel build environment to an HTTPS audio or YouTube URL you have permission to use. The URL is public in the client bundle. Restart Vite or rebuild after changes. The direct stream stays available when the mixer closes. The video player closes with the mixer.
 
 ## Session storage
 
@@ -106,6 +121,7 @@ Shortcuts are disabled while typing in an input, select, or text area.
 | `S` | Skip to the next timer mode |
 | `/` | Focus the quick-task input |
 | `Z` | Toggle Zen mode |
+| `?` | Show keyboard shortcuts |
 | `Escape` | Close the current dialog or exit Zen mode |
 
 ## Deploy to Vercel
@@ -117,7 +133,7 @@ Set `PEXELS_API_KEY` in Vercel project environment variables if you want live Pe
 ## Creators
 
 - [Murtaza Ali Khan](https://github.com/murtazakhanpro) - Lead Software Engineer & AI/ML Engineer
-- [Fiza Baneen Khan](https://www.fizabaneen.com) - Software Developer
+- [Fiza Baneen Khan](https://www.fizabaneen.com) - Software Engineer
 
 ## License
 

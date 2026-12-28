@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { createMixer } from '../components/audio/soundscapes.js';
 
-export function useSoundscapes({ isRunning, mode, autoMusic, volumes, onError, streamPlaying }) {
+export function useSoundscapes({ isRunning, mode, autoMusic, sceneTrack, volumes, onError, streamPlaying, officialOpen }) {
   const [playing, setPlaying] = useState([]);
   const [error, setError] = useState('');
   const mixer = useRef(null);
   const resume = useRef(null);
+  const priorTrack = useRef(sceneTrack);
   const previous = useRef({ mode, isRunning: false });
 
   useEffect(() => () => {
@@ -19,13 +20,28 @@ export function useSoundscapes({ isRunning, mode, autoMusic, volumes, onError, s
     const enteringBreak = before.mode === 'pomodoro' && mode !== 'pomodoro';
     if (enteringBreak) return;
     if (isRunning && (!before.isRunning || before.mode !== mode)) {
-      const defaults = autoMusic && !streamPlaying && mode === 'pomodoro' ? ['lofiBeats'] : [];
-      const selected = resume.current ?? defaults;
+      const defaults = autoMusic && !streamPlaying && !officialOpen && mode === 'pomodoro' ? [sceneTrack] : [];
+      const selected = officialOpen ? [] : resume.current ?? defaults;
       setPlaying((active) => active.length ? active : selected);
     } else if (!isRunning && (before.isRunning || before.mode !== mode)) {
       setPlaying([]);
     }
-  }, [autoMusic, isRunning, mode, streamPlaying]);
+  }, [autoMusic, isRunning, mode, officialOpen, sceneTrack, streamPlaying]);
+
+  useEffect(() => {
+    if (officialOpen) setPlaying([]);
+  }, [officialOpen]);
+
+  useEffect(() => {
+    const before = priorTrack.current;
+    priorTrack.current = sceneTrack;
+    if (before === sceneTrack) return;
+    const swap = (tracks) => (tracks.includes(before)
+      ? [...new Set(tracks.map((id) => (id === before ? sceneTrack : id)))]
+      : tracks);
+    if (resume.current) resume.current = swap(resume.current);
+    setPlaying(swap);
+  }, [sceneTrack]);
 
   useEffect(() => {
     let cancelled = false;

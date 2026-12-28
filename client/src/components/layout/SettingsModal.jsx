@@ -1,9 +1,15 @@
 import { Bell } from 'lucide-react';
 import { useState } from 'react';
 import { DEFAULT_SETTINGS } from '../../config/constants.js';
+import ActivePill from '../motion/ActivePill.jsx';
 import Modal from './Modal.jsx';
 
 const durations = [['pomodoro', 'Focus', 90], ['shortBreak', 'Guided Break', 30], ['longBreak', 'Long Break', 60]];
+const presets = [
+  ['Classic', 25, 5, 15],
+  ['Deep work', 50, 10, 20],
+  ['Long haul', 90, 20, 30],
+];
 const switches = [
   ['autoStartBreaks', 'Auto-start breaks'],
   ['autoStartPomodoros', 'Auto-start focus sessions'],
@@ -28,6 +34,19 @@ export default function SettingsModal({ flow, showQuote, onQuoteChange, onClose 
     <Modal title="Timer settings" onClose={onClose}>
       <form onSubmit={save}>
         <h3>Duration in minutes</h3>
+        <div className="presets" role="group" aria-label="Duration presets">
+          {presets.map(([name, pomodoro, shortBreak, longBreak]) => {
+            const selected = Number(draft.pomodoro) === pomodoro && Number(draft.shortBreak) === shortBreak
+              && Number(draft.longBreak) === longBreak;
+            return (
+              <button type="button" key={name} aria-pressed={selected}
+                onClick={() => setDraft({ ...draft, pomodoro, shortBreak, longBreak })}>
+                {selected && <ActivePill group="duration-preset" />}
+                {name}<small>{pomodoro} / {shortBreak} / {longBreak}</small>
+              </button>
+            );
+          })}
+        </div>
         <div className="durations">
           {durations.map(([key, title, max]) => (
             <label key={key}>{title}

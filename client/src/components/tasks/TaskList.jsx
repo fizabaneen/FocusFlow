@@ -1,9 +1,18 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { CircleCheck } from 'lucide-react';
+import { springs } from '../../config/motion.js';
 import TaskItem from './TaskItem.jsx';
+
+function emptyCopy(filter, hasTasks) {
+  if (!hasTasks) return ['No tasks yet', 'Add one above, then pin it to your next focus session.'];
+  if (filter === 'completed') return ['Nothing finished yet', 'Tasks you check off will show up here.'];
+  return ['All tasks done', 'Take a real break, or add what comes next.'];
+}
 
 export default function TaskList({
   activeTaskId,
+  filter,
+  hasTasks,
   tasks,
   onComplete,
   onDelete,
@@ -11,10 +20,11 @@ export default function TaskList({
   onMove,
   onMoveTo,
 }) {
+  const [emptyTitle, emptyHint] = emptyCopy(filter, hasTasks);
   return (
     <div className="task-list-wrapper">
       <ul className="task-list" aria-label="Task items">
-        <AnimatePresence initial={false}>
+        <AnimatePresence initial={false} mode="popLayout">
           {tasks.map((task, index) => (
             <TaskItem
               active={task.id === activeTaskId}
@@ -25,7 +35,7 @@ export default function TaskList({
               onComplete={onComplete}
               onDelete={onDelete}
               onFocus={onFocus}
-              onMove={onMove}
+              onMove={(direction) => onMove(index, direction)}
               onMoveTo={onMoveTo}
             />
           ))}
@@ -39,15 +49,13 @@ export default function TaskList({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+            transition={springs.snappy}
           >
             <div className="empty-illustration" aria-hidden="true">
               <CircleCheck size={42} strokeWidth={1.5} />
             </div>
-            <h3 className="empty-title">All tasks completed!</h3>
-            <p className="empty-desc">
-              Your mind is clear and ready for flow. Add a new task above whenever you&apos;re ready.
-            </p>
+            <h3 className="empty-title">{emptyTitle}</h3>
+            <p className="empty-desc">{emptyHint}</p>
           </motion.div>
         )}
       </AnimatePresence>
