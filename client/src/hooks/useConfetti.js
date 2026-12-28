@@ -57,7 +57,7 @@ export function useConfetti() {
 
   const burst = useCallback((count = 70) => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const accent = getComputedStyle(document.documentElement)
       .getPropertyValue('--accent-primary').trim() || '#A5B4FC';
     const colors = [accent, '#FFFFFF', '#A5B4FC', '#818CF8'];

@@ -1,7 +1,9 @@
 import { motion } from 'framer-motion';
-import { Check, ChevronDown, ChevronUp, Pin, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Pin, Timer, Trash2 } from 'lucide-react';
+import { duration, springs } from '../../config/motion.js';
 
 export default function TaskItem({
+  ref,
   task,
   active,
   onComplete,
@@ -14,6 +16,7 @@ export default function TaskItem({
 }) {
   return (
     <motion.li
+      ref={ref}
       draggable
       onDragStart={(event) => {
         event.dataTransfer.effectAllowed = 'move';
@@ -37,22 +40,22 @@ export default function TaskItem({
       data-id={task.id}
       layout
       initial={{ opacity: 0, y: 12, scale: 0.97 }}
-      animate={{ opacity: task.completed ? 0.55 : 1, y: 0, scale: task.completed ? 0.99 : 1 }}
-      exit={{ opacity: 0, y: -10, scale: 0.97 }}
-      whileHover={{ y: -2 }}
-      whileTap={{ scale: 0.99 }}
-      transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.75 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, x: 24, transition: { duration: duration.fast } }}
+      transition={springs.snappy}
     >
       <div className="task-left-section">
         <button
           className="custom-checkbox-btn"
           type="button"
-          aria-label={task.completed ? 'Mark task uncompleted' : 'Mark task completed'}
+          aria-label={`Mark ${task.title} ${task.completed ? 'not done' : 'done'}`}
           title={task.completed ? 'Mark uncompleted' : 'Mark completed'}
           aria-pressed={task.completed}
           onClick={() => onComplete(task.id)}
         >
-          <Check size={13} strokeWidth={3.5} />
+          <motion.span initial={false} animate={{ scale: task.completed ? 1 : 0 }} transition={springs.pop}>
+            <Check size={13} strokeWidth={3.5} />
+          </motion.span>
         </button>
         <div className="task-info-group">
           <span className="task-text">{task.title}</span>
@@ -62,9 +65,9 @@ export default function TaskItem({
             {task.pomodoroCount > 0 && (
               <span
                 className="task-pomo-tally"
-                title={`${task.pomodoroCount} focus sessions completed`}
+                title={`${task.pomodoroCount} focus session${task.pomodoroCount === 1 ? '' : 's'} completed`}
               >
-                {task.pomodoroCount}
+                <Timer size={12} aria-hidden="true" />{task.pomodoroCount}
               </span>
             )}
           </div>
@@ -76,9 +79,9 @@ export default function TaskItem({
           className="btn-task-action"
           type="button"
           title="Move task up"
-          aria-label="Move task up"
+          aria-label={`Move ${task.title} up`}
           disabled={isFirst}
-          onClick={() => onMove(task.id, -1)}
+          onClick={() => onMove(-1)}
         >
           <ChevronUp size={15} />
         </button>
@@ -86,9 +89,9 @@ export default function TaskItem({
           className="btn-task-action"
           type="button"
           title="Move task down"
-          aria-label="Move task down"
+          aria-label={`Move ${task.title} down`}
           disabled={isLast}
-          onClick={() => onMove(task.id, 1)}
+          onClick={() => onMove(1)}
         >
           <ChevronDown size={15} />
         </button>
@@ -106,7 +109,7 @@ export default function TaskItem({
           className="btn-task-action btn-delete-task"
           type="button"
           title="Delete task"
-          aria-label="Delete task"
+          aria-label={`Delete ${task.title}`}
           onClick={() => onDelete(task.id)}
         >
           <Trash2 size={15} />

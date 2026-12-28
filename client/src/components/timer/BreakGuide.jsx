@@ -1,7 +1,9 @@
+import { motion } from 'framer-motion';
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ROUTINES, stepAt } from '../../config/routines.js';
 import { formatTime } from '../../config/constants.js';
+import { duration, smooth } from '../../config/motion.js';
 import { storage } from '../../config/storage.js';
 import { useFocusStore } from '../../store/useFocusStore.js';
 
@@ -76,8 +78,12 @@ export default function BreakGuide({ flow }) {
         <small>Step {step + 1} of {steps.length} · {step === index
           ? formatTime(Math.max(0, left)) + ' left'
           : 'Starts at ' + formatTime(starts[step])}</small>
-        <h2 aria-live="polite">{heading}</h2>
-        <p>{instruction}</p>
+        <motion.div className="guide-step" key={item} aria-live="polite"
+          initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: duration.normal, ease: smooth }}>
+          <h2>{heading}</h2>
+          <p>{instruction}</p>
+        </motion.div>
         <div className="checklist">
           <button role="checkbox" aria-checked={checked.includes(item)} aria-label={`Complete ${heading}`} onClick={toggle}>
             <span>{checked.includes(item) && <Check size={13} />}</span>

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Check, Trash2, Upload } from 'lucide-react';
+import { Check, Music2, Trash2, Upload } from 'lucide-react';
 import { currentScene, SCENES } from '../../config/wallpapers.js';
+import { trackForScene } from '../../config/tracks.js';
 import { useFocusStore } from '../../store/useFocusStore.js';
 import Modal from '../layout/Modal.jsx';
 
+const EFFECT_LABELS = { snow: 'Falling snow', rain: 'Falling rain', petals: 'Drifting petals' };
 const CUSTOM_BACKGROUNDS_DB = 'focusflow-backgrounds';
 const CUSTOM_BACKGROUNDS_STORE = 'photos';
 const MAX_CUSTOM_BACKGROUNDS = 8;
@@ -99,6 +101,7 @@ export default function BackdropControl({ onClose }) {
   const {
     customBackground, setCustomBackground: onCustomBackgroundChange,
     setBackdropMode: onModeChange, setSelectedWallpaper, blurLevel, setBlurLevel,
+    showEffects, setShowEffects,
   } = store;
   const activeScene = currentScene(store);
   const [error, onError] = useState('');
@@ -209,14 +212,23 @@ export default function BackdropControl({ onClose }) {
           <button key={scene.id} style={{ background: scene.background }} disabled={loading}
             aria-pressed={activeScene.id === scene.id} onClick={() => select(scene)}>
             {scene.url && <img src={scene.url} alt="" />}
-            <span>{scene.alt}{activeScene.id === scene.id && <Check size={17} />}</span>
+            <span>
+              <b>{scene.alt}<small><Music2 size={11} aria-hidden="true" />{trackForScene(scene).label}</small></b>
+              {activeScene.id === scene.id && <Check size={17} />}
+            </span>
           </button>
         ))}
       </div>
       <label className="setting-row">Wallpaper blur
-        <input type="range" min="0" max="24" value={blurLevel} onChange={(event) => setBlurLevel(event.target.value)} />
+        <input type="range" className="slider" min="0" max="24" value={blurLevel}
+          style={{ '--fill': `${(blurLevel / 24) * 100}%` }} onChange={(event) => setBlurLevel(event.target.value)} />
         <output>{blurLevel}px</output>
       </label>
+      {activeScene.effect && (
+        <label className="setting-row">{EFFECT_LABELS[activeScene.effect]}
+          <input type="checkbox" checked={showEffects} onChange={(event) => setShowEffects(event.target.checked)} />
+        </label>
+      )}
       <h3>Custom wallpaper</h3>
       <form className="url-row" onSubmit={applyUrl}>
         <input required type="url" placeholder="https://…" aria-label="Image URL" value={url}
